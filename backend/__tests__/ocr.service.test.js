@@ -111,6 +111,15 @@ describe('ocr.service.analizarComprobante', () => {
     expect(opciones.headers['X-goog-api-key']).toBe('clave-test');
   });
 
+  it('si Gemini está saturado (503), reintenta y devuelve el resultado', async () => {
+    const ocr = cargarServicio('clave-test');
+    const saturado = () => Promise.reject(new Error('This model is currently experiencing high demand.'));
+    mockGenerateContent.mockImplementationOnce(saturado).mockResolvedValue(respuestaGemini('{"monto": 100, "nombre": "Yape"}'));
+    global.fetch = jest.fn().mockResolvedValue({ ok: false, json: async () => ({ error: { message: 'high demand' } }) });
+    const r = await ocr.analizarComprobante(IMAGEN);
+    expect(r.monto).toBe(100);
+  });
+
   it('si el SDK y la API HTTP fallan, propaga el error de Gemini', async () => {
     const ocr = cargarServicio('clave-test');
     mockGenerateContent.mockRejectedValue(new Error('sdk roto'));
