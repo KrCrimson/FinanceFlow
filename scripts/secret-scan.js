@@ -133,7 +133,7 @@ function nombresAgregados(args) {
 
 function modoStaged() {
   for (const f of nombresAgregados(['--cached'])) revisarNombre(f, 'preparado');
-  revisarDiff(git(['diff', '--cached', '-U0', '--no-color', '--no-ext-diff']), 'preparado');
+  revisarDiff(git(['diff', '--cached', '-U0', '--no-color', '--no-ext-diff', '--no-textconv']), 'preparado');
 }
 
 function modoPush(stdin) {
@@ -150,7 +150,7 @@ function modoPush(stdin) {
       const corto = c.slice(0, 7);
       const nombres = git(['diff-tree', '-r', '--no-commit-id', '--name-only', '--diff-filter=AMRC', '-m', '--first-parent', '-z', c]).split('\0').filter(Boolean);
       for (const f of nombres) revisarNombre(f, 'commit ' + corto);
-      revisarDiff(git(['show', '--format=', '-U0', '--no-color', '--no-ext-diff', '--first-parent', '-m', c]), 'commit ' + corto);
+      revisarDiff(git(['show', '--format=', '-U0', '--no-color', '--no-ext-diff', '--no-textconv', '--first-parent', '-m', c]), 'commit ' + corto);
     }
   }
 }

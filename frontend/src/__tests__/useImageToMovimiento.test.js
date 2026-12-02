@@ -86,4 +86,34 @@ describe('useImageToMovimiento (OCR con Gemini a través del backend)', () => {
     const r = await procesar();
     expect(r.current.error).toMatch(/No se pudo procesar la imagen/);
   });
+
+  describe('aviso previo (Ley 29733)', () => {
+    it('si falta aceptar el aviso, pide confirmación y no muestra error ni consume cupo', async () => {
+      global.fetch.mockResolvedValue(respuesta(403, { requiereConsentimientoOcr: true, error: 'x' }));
+      const r = await procesar();
+      expect(r.current.necesitaConsentimiento).toBe(true);
+      expect(r.current.error).toBeNull();
+    });
+
+    it('al aceptar registra la aceptación y reintenta con la misma imagen', async () => {
+      global.fetch
+        .mockResolvedValueOnce(respuesta(403, { requiereConsentimientoOcr: true }))
+        .mockResolvedValueOnce(respuesta(200, { success: true }))
+        .mockResolvedValueOnce(respuesta(200, { success: true, data: { monto: 10, nombre: 'Bodega' } }));
+      const r = await procesar();
+      await act(async () => { await r.current.aceptarConsentimiento(); });
+      expect(global.fetch.mock.calls[1][0]).toMatch(/\/api\/movimientos\/ocr\/consentimiento$/);
+      expect(global.fetch.mock.calls[2][0]).toMatch(/\/api\/movimientos\/ocr$/);
+      expect(r.current.necesitaConsentimiento).toBe(false);
+      expect(r.current.result.monto).toBe(10);
+    });
+
+    it('al cancelar no se envía nada más', async () => {
+      global.fetch.mockResolvedValue(respuesta(403, { requiereConsentimientoOcr: true }));
+      const r = await procesar();
+      act(() => r.current.rechazarConsentimiento());
+      expect(r.current.necesitaConsentimiento).toBe(false);
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+    });
+  });
 });

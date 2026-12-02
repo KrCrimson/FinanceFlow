@@ -61,7 +61,7 @@ describe('API integración - Usuarios', () => {
 
     const resReg = await request(app)
       .post('/api/usuarios/register')
-      .send({ nombre: 'Test', email, password: '123456' });
+      .send({ nombre: 'Test', email, password: '123456', aceptaPolitica: true });
 
     expect(resReg.statusCode).toBe(201);
 

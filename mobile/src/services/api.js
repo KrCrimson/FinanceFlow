@@ -94,10 +94,10 @@ export const loginUser = async (email, password) => {
   return data;
 };
 
-export const registerUser = async (nombre, email, password) => {
+export const registerUser = async (nombre, email, password, aceptaPolitica = false) => {
   return await apiFetch("/usuarios/register", {
     method: "POST",
-    body: JSON.stringify({ nombre, email, password }),
+    body: JSON.stringify({ nombre, email, password, aceptaPolitica }),
   });
 };
 

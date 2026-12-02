@@ -114,6 +114,14 @@ const usuarioSchema = new mongoose.Schema({
 		type: String,
 		default: null,
 	},
+	// ---- Consentimiento (Ley 29733): qué versión de la política aceptó y cuándo.
+	// Los usuarios anteriores a esta función tienen estos campos en null.
+	consentimiento: {
+		politicaVersion: { type: String, default: null },
+		aceptadoEn: { type: Date, default: null },
+		// Aviso previo al primer escaneo OCR: la imagen se envía a Google (EE.UU.).
+		ocrAceptadoEn: { type: Date, default: null },
+	},
 	// ---- Verificación en dos pasos (MFA, TOTP). Los secretos se guardan cifrados.
 	mfaActivo: {
 		type: Boolean,

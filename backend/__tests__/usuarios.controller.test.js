@@ -60,7 +60,7 @@ describe('UsuariosController', () => {
     const email = `test${Date.now()}@mail.com`;
     const res = await request(app)
       .post('/api/usuarios/register')
-      .send({ nombre: 'Test', email, password: '123456' });
+      .send({ nombre: 'Test', email, password: '123456', aceptaPolitica: true });
     expect(res.statusCode).toBe(201);
   });
   

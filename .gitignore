@@ -170,3 +170,33 @@ backend/dev_recovery_links.log
 # Paquetes de despliegue (no versionar)
 backend_deploy.zip
 *_deploy.zip
+
+# ─── Material del curso (NO forma parte del sistema) ─────────────────────────
+# Exposiciones, guiones, guías de exposición/sustentación y presentaciones
+_curso/
+GUION_*.md
+Guion_*.md
+GUIA_EXPOSICION_*.md
+Guia_Exposicion_*.md
+GUIA_SUSTENTACION_*.md
+COMANDOS_EN_VIVO_*.md
+MAPA_EXCEL_GANTT_REFERENCIAS.md
+*.pptx
+presentacion_web/
+
+# Scripts que solo generan documentos, presentaciones o capturas
+generate_*.py
+scripts/capturas_*.py
+scripts/generar_ppt_*.py
+
+# Utilidades de uso único o solo para documentación
+migrate_sdk.js
+update_imports.js
+verificar-evidencias.js
+
+# Salidas de herramientas
+graphify-out/
+scratch/
+
+# Recortes de capturas que solo usa la presentación del curso
+documentacion/05-pruebas/evidencia_cap04/recortes/

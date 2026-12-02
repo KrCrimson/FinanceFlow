@@ -11,7 +11,7 @@
  * ════════════════════════════════════════════════════════════
  */
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TextInput, TouchableOpacity, ActivityIndicator, Alert, ScrollView, Image } from 'react-native';
+import { StyleSheet, Text, View, TextInput, TouchableOpacity, ActivityIndicator, Alert, ScrollView, Image, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { registerUser } from '../services/api';
 
@@ -20,16 +20,21 @@ export default function RegisterScreen({ onNavigateToLogin }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [aceptaPolitica, setAceptaPolitica] = useState(false); // Ley 29733: consentimiento expreso
 
   const handleRegister = async () => {
     if (!nombre.trim() || !email.trim() || !password.trim()) {
       Alert.alert('Campos Obligatorios', 'Por favor completa todos los campos.');
       return;
     }
+    if (!aceptaPolitica) {
+      Alert.alert('Política de Privacidad', 'Debes aceptar la Política de Privacidad para registrarte.');
+      return;
+    }
 
     try {
       setLoading(true);
-      await registerUser(nombre.trim(), email.trim(), password);
+      await registerUser(nombre.trim(), email.trim(), password, aceptaPolitica);
       Alert.alert('¡Registro Exitoso!', 'Tu cuenta ha sido creada. Ahora puedes iniciar sesión.');
       onNavigateToLogin();
     } catch (err) {
@@ -78,6 +83,15 @@ export default function RegisterScreen({ onNavigateToLogin }) {
             value={password}
             onChangeText={setPassword}
           />
+
+          <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'flex-start', marginBottom: 12 }} onPress={() => setAceptaPolitica(!aceptaPolitica)} accessibilityRole="checkbox" accessibilityState={{ checked: aceptaPolitica }}>
+            <Text style={{ fontSize: 20, marginRight: 8 }}>{aceptaPolitica ? '☑' : '☐'}</Text>
+            <Text style={{ flex: 1, fontSize: 13 }}>
+              He leído y acepto la{' '}
+              <Text style={{ textDecorationLine: 'underline' }} onPress={() => Linking.openURL('https://financeflow-swart.vercel.app/privacidad')}>Política de Privacidad</Text>
+              {' '}y autorizo el tratamiento de mis datos personales (Ley N° 29733).
+            </Text>
+          </TouchableOpacity>
 
           <TouchableOpacity style={styles.submitBtn} onPress={handleRegister} disabled={loading}>
             {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitBtnText}>Registrarse</Text>}

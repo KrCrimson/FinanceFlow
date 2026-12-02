@@ -71,6 +71,19 @@ describe('usuarios.service - register', () => {
     expect(r).not.toHaveProperty('passwordHash');
     expect(r).not.toHaveProperty('password');
   });
+
+  it('guarda la versión de la política y la fecha de aceptación (Ley 29733)', async () => {
+    await usuariosService.register({ nombre: 'Ana', email: 'ana@test.com', password: 'secreta1', aceptaPolitica: true });
+    const guardado = Usuario.prototype.save.mock.instances[0];
+    expect(guardado.consentimiento.politicaVersion).toMatch(/^v\d/);
+    expect(guardado.consentimiento.aceptadoEn).toBeInstanceOf(Date);
+  });
+
+  it('la versión de la política la fija el servidor, no el cliente', async () => {
+    await usuariosService.register({ nombre: 'Ana', email: 'ana@test.com', password: 'secreta1', aceptaPolitica: true, politicaVersion: 'falsa' });
+    const guardado = Usuario.prototype.save.mock.instances[0];
+    expect(guardado.consentimiento.politicaVersion).not.toBe('falsa');
+  });
 });
 
 describe('usuarios.service - login', () => {

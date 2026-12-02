@@ -39,7 +39,7 @@ function MovimientoFormPage() {
   const [esRecurrente, setEsRecurrente] = useState(false);
   const [fecha, setFecha] = useState(new Date().toISOString().slice(0, 10));
   const [cierres, setCierres] = useState([]);
-  const { processImage, result, loading: loadingImg, error: ocrError } = useImageToMovimiento();
+  const { processImage, result, loading: loadingImg, error: ocrError, necesitaConsentimiento, aceptarConsentimiento, rechazarConsentimiento } = useImageToMovimiento();
 
   // Categorías dinámicas ordenadas por uso
   const [categorias, setCategorias] = useState({
@@ -289,6 +289,19 @@ function MovimientoFormPage() {
             </div>
           )}
           
+          {/* Aviso previo al primer escaneo (Ley 29733) */}
+          {necesitaConsentimiento && (
+            <div className="mt-3 p-4 bg-amber-50 border border-amber-300 rounded-lg" role="alert">
+              <p className="text-sm text-amber-900">
+                Para leer el comprobante, la imagen se envía a <strong>Google (Estados Unidos)</strong>, que la procesa para extraer el monto y los datos. Más información en la <a href="/privacidad" target="_blank" rel="noopener noreferrer" className="underline">Política de Privacidad</a>.
+              </p>
+              <div className="mt-3 flex gap-2">
+                <button type="button" onClick={aceptarConsentimiento} className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-sm font-semibold">Acepto y continuar</button>
+                <button type="button" onClick={rechazarConsentimiento} className="px-3 py-1.5 rounded-lg border border-gray-300 text-sm">Cancelar</button>
+              </div>
+            </div>
+          )}
+
           {/* Mostrar errores de OCR */}
           {ocrError && (
             <div className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">

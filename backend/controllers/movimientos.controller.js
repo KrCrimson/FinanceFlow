@@ -69,6 +69,17 @@ module.exports = {
       }
     }
   },
+  // Registra que el usuario aceptó el aviso previo del OCR (Ley 29733).
+  aceptarConsentimientoOcr: async (req, res) => {
+    try {
+      const Usuario = require('../database/usuario.model');
+      await Usuario.updateOne({ _id: req.user.id }, { $set: { 'consentimiento.ocrAceptadoEn': new Date() } });
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: 'No se pudo registrar la aceptación' });
+    }
+  },
+
   analizarComprobante: async (req, res) => {
     try {
       const { imageBase64, mimeType } = req.body;
@@ -83,6 +94,15 @@ module.exports = {
       const usuarioCheck = await Usuario.findById(req.user.id);
       if (!usuarioCheck) {
         return res.status(404).json({ error: 'Usuario no encontrado' });
+      }
+
+      // Ley 29733: la imagen sale a un tercero en el extranjero (Google). Sin aviso aceptado no se envía
+      // y NO se consume cupo mensual.
+      if (!usuarioCheck.consentimiento || !usuarioCheck.consentimiento.ocrAceptadoEn) {
+        return res.status(403).json({
+          error: 'Antes de escanear debes aceptar que la imagen se envía a Google (EE.UU.) para leer el comprobante.',
+          requiereConsentimientoOcr: true,
+        });
       }
 
       const hoy = new Date();

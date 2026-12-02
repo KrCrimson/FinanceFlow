@@ -23,7 +23,9 @@ import { register as registerUser } from '../services/auth-adapter';
 const schema = z.object({
   nombre: z.string().min(2, { message: 'Nombre muy corto' }),
   email: z.string().email({ message: 'Email inválido' }),
-  password: z.string().min(6, { message: 'Mínimo 6 caracteres' })
+  password: z.string().min(6, { message: 'Mínimo 6 caracteres' }),
+  // Ley 29733: consentimiento expreso (la casilla nunca viene marcada)
+  aceptaPolitica: z.boolean().refine((v) => v === true, { message: 'Debes aceptar la Política de Privacidad para registrarte' })
 });
 
 function RegisterPage() {
@@ -31,7 +33,8 @@ function RegisterPage() {
   const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
   const { register, handleSubmit, formState: { errors } } = useForm({
-    resolver: zodResolver(schema)
+    resolver: zodResolver(schema),
+    defaultValues: { aceptaPolitica: false }
   });
 
   const onSubmit = async (data) => {
@@ -39,7 +42,7 @@ function RegisterPage() {
     setError('');
     setSuccess('');
     try {
-      await registerUser(data.nombre, data.email, data.password);
+      await registerUser(data.nombre, data.email, data.password, data.aceptaPolitica);
       setSuccess('Registro exitoso. Ahora puedes iniciar sesión.');
     } catch (err) {
       setError(err.message);
@@ -59,6 +62,13 @@ function RegisterPage() {
           {errors.email && <div className="text-red-500 text-sm animate-pulse">{errors.email.message}</div>}
           <input type="password" placeholder="Contraseña" {...register('password')} className="rounded-xl border border-primary/40 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary transition-all" />
           {errors.password && <div className="text-red-500 text-sm animate-pulse">{errors.password.message}</div>}
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" {...register('aceptaPolitica')} className="mt-1" />
+            <span>
+              He leído y acepto la <a href="/privacidad" target="_blank" rel="noopener noreferrer" className="text-primary underline hover:text-accent">Política de Privacidad</a> y autorizo el tratamiento de mis datos personales conforme a la Ley N° 29733.
+            </span>
+          </label>
+          {errors.aceptaPolitica && <div className="text-red-500 text-sm animate-pulse">{errors.aceptaPolitica.message}</div>}
           <button type="submit" disabled={loading} className="bg-primary text-text font-semibold rounded-xl py-2 mt-2 shadow hover:bg-secondary transition-colors duration-200 disabled:opacity-60">
             {loading ? 'Registrando...' : 'Registrarse'}
           </button>
