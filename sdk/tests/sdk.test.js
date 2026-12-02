@@ -1,180 +1,93 @@
-/**
- * ═══ FinanceFlow · Trazabilidad ═══
- * Archivo .........: sdk/tests/sdk.test.js
- * Capa / módulo ...: Pruebas automáticas
- * Función .........: Pruebas automáticas de sdk: verifican que el comportamiento descrito en el SRS se cumple.
- * Documento .......: SRS FinanceFlow v4.0 (G03-FinanceFlow-FD03), Anexo A – Trazabilidad
- * Autores .........: Grupo G03 – Sebastian Arce Bracamonte, Brant Antony Chata Choque
- * ════════════════════════════════════════════════════════════
- */
-/**
- * 🧪 Tests básicos del SDK
- * 
- * Suite de tests para verificar funcionalidad principal
- */
+const { createClient } = require("../src/client");
 
-// Tests simples sin imports complejos por ahora
-describe('SDK Configuration', () => {
-  test('debe validar configuración básica', () => {
-    const config = {
-      baseURL: 'http://localhost:3000/api',
-      timeout: 10000
-    };
+const resp = (body, status = 200) => ({ ok: status < 400, status, json: async () => body });
+const mk = (r, extra = {}) => {
+  const fetch = jest.fn().mockResolvedValue(r);
+  return { fetch, api: createClient({ baseURL: "http://x/api/", fetch, ...extra }) };
+};
+const call = (fetch, i = 0) => ({ url: fetch.mock.calls[i][0], ...fetch.mock.calls[i][1] });
 
-    expect(config.baseURL).toBe('http://localhost:3000/api');
-    expect(config.timeout).toBe(10000);
+describe("createClient", () => {
+  it("exige baseURL", () => expect(() => createClient()).toThrow(/baseURL/));
+
+  it("normaliza la baseURL y envía JSON", async () => {
+    const { fetch, api } = mk(resp([]));
+    await api.movimientos.create({ nombre: "Café", monto: 5 });
+    const c = call(fetch);
+    expect(c.url).toBe("http://x/api/movimientos");
+    expect(c.method).toBe("POST");
+    expect(JSON.parse(c.body)).toEqual({ nombre: "Café", monto: 5 });
   });
 
-  test('debe validar que baseURL es requerido', () => {
-    const config = {};
-    expect(config.baseURL).toBeUndefined();
+  it("login guarda el token y lo envía en las siguientes peticiones", async () => {
+    const { fetch, api } = mk(resp({ token: "abc" }));
+    await api.auth.login("a@b.c", "pw");
+    expect(api.getToken()).toBe("abc");
+    await api.movimientos.list();
+    expect(call(fetch, 1).headers.Authorization).toBe("Bearer abc");
   });
-});
 
-describe('HTTP Client Utils', () => {
-  test('debe formatear query parameters correctamente', () => {
-    const params = {
-      tipo: 'ingreso',
-      categoria: 'Salario',
-      fechaInicio: '2024-01-01'
-    };
+  it("logout descarta el token", () => {
+    const { api } = mk(resp({}), { token: "t" });
+    api.auth.logout();
+    expect(api.getToken()).toBeNull();
+  });
 
-    const queryParams = new URLSearchParams();
-    Object.entries(params).forEach(([key, value]) => {
-      if (value !== undefined && value !== null && value !== '') {
-        queryParams.append(key, value);
-      }
+  it("conserva status y data en el error (requiereConsentimientoOcr)", async () => {
+    const { api } = mk(resp({ error: "Debes aceptar", requiereConsentimientoOcr: true }, 403));
+    await expect(api.movimientos.ocr("b64")).rejects.toMatchObject({
+      message: "Debes aceptar",
+      status: 403,
+      data: { requiereConsentimientoOcr: true },
     });
-
-    const queryString = queryParams.toString();
-    expect(queryString).toContain('tipo=ingreso');
-    expect(queryString).toContain('categoria=Salario');
-    expect(queryString).toContain('fechaInicio=2024-01-01');
   });
 
-  test('debe manejar parámetros vacíos', () => {
-    const params = {
-      tipo: '',
-      categoria: null,
-      monto: undefined,
-      activo: 'true'
-    };
+  it("llama onUnauthorized ante un 401", async () => {
+    const onUnauthorized = jest.fn();
+    const { api } = mk(resp({ error: "no" }, 401), { onUnauthorized });
+    await expect(api.auth.me()).rejects.toMatchObject({ status: 401 });
+    expect(onUnauthorized).toHaveBeenCalledTimes(1);
+  });
 
-    const queryParams = new URLSearchParams();
-    Object.entries(params).forEach(([key, value]) => {
-      if (value !== undefined && value !== null && value !== '') {
-        queryParams.append(key, value);
-      }
+  it("error de red → status 0 y mensaje claro", async () => {
+    const fetch = jest.fn().mockRejectedValue(new TypeError("Network request failed"));
+    const api = createClient({ baseURL: "http://x", fetch });
+    await expect(api.movimientos.list()).rejects.toMatchObject({
+      status: 0,
+      message: "Error de conexión con el servidor",
     });
-
-    const queryString = queryParams.toString();
-    expect(queryString).toBe('activo=true');
   });
-});
 
-describe('Error Handling', () => {
-  test('debe formatear errores correctamente', () => {
-    const mockError = {
-      message: 'Error de test',
-      response: {
-        status: 404,
-        data: { message: 'No encontrado' }
+  it("tolera respuestas sin JSON", async () => {
+    const { api } = mk({
+      ok: true,
+      status: 204,
+      json: async () => {
+        throw new Error("vacío");
       },
-      config: {
-        url: '/test',
-        method: 'get'
-      }
-    };
-
-    const formattedError = {
-      message: mockError.response?.data?.message || mockError.message,
-      status: mockError.response?.status,
-      url: mockError.config?.url,
-      method: mockError.config?.method,
-      type: 'response_error'
-    };
-
-    expect(formattedError.message).toBe('No encontrado');
-    expect(formattedError.status).toBe(404);
-    expect(formattedError.type).toBe('response_error');
-  });
-
-  test('debe manejar errores de red', () => {
-    const networkError = {
-      message: 'Network Error',
-      request: {},
-      config: { url: '/test' }
-    };
-
-    const formattedError = {
-      type: 'network_error',
-      message: 'Error de conexión con el servidor'
-    };
-
-    expect(formattedError.type).toBe('network_error');
-    expect(formattedError.message).toBe('Error de conexión con el servidor');
-  });
-});
-
-describe('Response Formatting', () => {
-  test('debe formatear respuestas de éxito', () => {
-    const mockData = {
-      usuario: { id: 1, nombre: 'Test' },
-      token: 'jwt-token'
-    };
-
-    const formattedResponse = {
-      success: true,
-      user: mockData.usuario,
-      token: mockData.token,
-      message: 'Login exitoso'
-    };
-
-    expect(formattedResponse.success).toBe(true);
-    expect(formattedResponse.user.nombre).toBe('Test');
-    expect(formattedResponse.token).toBe('jwt-token');
-  });
-
-  test('debe formatear respuestas de error', () => {
-    const errorResponse = {
-      success: false,
-      message: 'Credenciales inválidas',
-      status: 401
-    };
-
-    expect(errorResponse.success).toBe(false);
-    expect(errorResponse.message).toBe('Credenciales inválidas');
-    expect(errorResponse.status).toBe(401);
-  });
-});
-
-describe('SDK Modules Structure', () => {
-  test('debe validar estructura de módulos esperada', () => {
-    const expectedModules = [
-      'auth',
-      'movimientos', 
-      'usuarios',
-      'reportes'
-    ];
-
-    expectedModules.forEach(module => {
-      expect(typeof module).toBe('string');
-      expect(module.length).toBeGreaterThan(0);
     });
+    await expect(api.recordatorios.remove("1")).resolves.toBeNull();
   });
 
-  test('debe validar métodos esperados en auth', () => {
-    const authMethods = [
-      'login',
-      'register',
-      'logout',
-      'forgotPassword',
-      'resetPassword'
-    ];
+  it.each([
+    ["toggleEstado", (a) => a.movimientos.toggleEstado("9"), "PATCH", "/movimientos/9/inhabilitar"],
+    ["acceptOcrConsent", (a) => a.movimientos.acceptOcrConsent(), "POST", "/movimientos/ocr/consentimiento"],
+    ["pendientes", (a) => a.cierres.pendientes("2026-12-01"), "GET", "/cierres/pendientes?localDate=2026-12-01"],
+    ["resumen", (a) => a.cierres.resumen("mensual", "2026-12"), "GET", "/cierres/resumen?tipo=mensual&periodo=2026-12"],
+    ["recordatorio update", (a) => a.recordatorios.update("7", {}), "PUT", "/recordatorios/7"],
+    ["estadoPlan", (a) => a.pagos.estadoPlan(), "GET", "/pagos/estado-plan"],
+    ["register", (a) => a.auth.register({ nombre: "n", email: "e", password: "p" }), "POST", "/usuarios/register"],
+  ])("%s", async (_n, fn, method, path) => {
+    const { fetch, api } = mk(resp({}));
+    await fn(api);
+    const c = call(fetch);
+    expect(c.method).toBe(method);
+    expect(c.url).toBe(`http://x/api${path}`);
+  });
 
-    authMethods.forEach(method => {
-      expect(typeof method).toBe('string');
-      expect(method.length).toBeGreaterThan(0);
-    });
+  it("register envía aceptaPolitica=false por defecto", async () => {
+    const { fetch, api } = mk(resp({}));
+    await api.auth.register({ nombre: "n", email: "e", password: "p" });
+    expect(JSON.parse(call(fetch).body).aceptaPolitica).toBe(false);
   });
 });
