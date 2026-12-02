@@ -60,7 +60,7 @@ describe('Flujo completo (end-to-end)', () => {
 
     const resReg = await request(app)
       .post('/api/usuarios/register')
-      .send({ nombre: 'E2E', email: 'e2e@test.com', password: '123456' });
+      .send({ nombre: 'E2E', email: 'e2e@test.com', password: '123456', aceptaPolitica: true });
 
     expect(resReg.statusCode).toBe(201);
   });

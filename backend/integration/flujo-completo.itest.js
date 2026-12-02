@@ -48,7 +48,7 @@ const auth = (token) => ({ Authorization: `Bearer ${token}` });
 // Registra por la API y firma un token válido directamente: el login real está limitado a 5 intentos
 // por IP cada 15 min (rate limit), así que solo se usa en las pruebas que verifican el login.
 async function registrarYEntrar(nombre, email) {
-  const reg = await request(app).post('/api/usuarios/register').send({ nombre, email, password: PASS });
+  const reg = await request(app).post('/api/usuarios/register').send({ nombre, email, password: PASS, aceptaPolitica: true });
   expect(reg.status).toBe(201);
   const usuario = await Usuario.findOne({ email });
   return jwt.sign({ id: usuario._id.toString(), email }, process.env.JWT_SECRET);
@@ -77,7 +77,7 @@ describe('Registro, login y perfil', () => {
   it('registra un usuario sin exponer la contraseña ni su hash', async () => {
     const res = await request(app)
       .post('/api/usuarios/register')
-      .send({ nombre: 'Ana Test', email: 'Ana@Test.com', password: PASS });
+      .send({ nombre: 'Ana Test', email: 'Ana@Test.com', password: PASS, aceptaPolitica: true });
     expect(res.status).toBe(201);
     expect(res.body.email).toBe('ana@test.com');
     expect(JSON.stringify(res.body)).not.toMatch(/passwordHash|password/i);
@@ -89,13 +89,13 @@ describe('Registro, login y perfil', () => {
   it('rechaza un email duplicado aunque cambien las mayúsculas', async () => {
     const res = await request(app)
       .post('/api/usuarios/register')
-      .send({ nombre: 'Otra Ana', email: 'ANA@test.com', password: PASS });
+      .send({ nombre: 'Otra Ana', email: 'ANA@test.com', password: PASS, aceptaPolitica: true });
     expect(res.status).toBeGreaterThanOrEqual(400);
     expect(await Usuario.countDocuments({ email: 'ana@test.com' })).toBe(1);
   });
 
   it('rechaza un email inválido', async () => {
-    const res = await request(app).post('/api/usuarios/register').send({ nombre: 'X Y', email: 'no-es-email', password: PASS });
+    const res = await request(app).post('/api/usuarios/register').send({ nombre: 'X Y', email: 'no-es-email', password: PASS, aceptaPolitica: true });
     expect(res.status).toBe(400);
   });
 
@@ -259,6 +259,8 @@ describe('Suscripción Pro con Culqi y cuota de OCR', () => {
   });
 
   it('el plan gratuito agota su cuota de OCR y recibe 403', async () => {
+    // Ley 29733: sin el aviso aceptado el OCR ni se envía ni consume cupo; aquí el usuario ya lo aceptó
+    await request(app).post('/api/movimientos/ocr/consentimiento').set(auth(token));
     await Usuario.updateOne({ _id: usuarioId }, { $set: { conteoOcrMes: 5, ultimoReinicioOcr: new Date() } });
     const res = await request(app).post('/api/movimientos/ocr').set(auth(token)).send({ imageBase64: 'a'.repeat(50) });
     expect(res.status).toBe(403);

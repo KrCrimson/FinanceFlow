@@ -25,7 +25,7 @@ export default function PrivacidadPage() {
           </Link>
           <h1 className="text-3xl font-extrabold text-white mt-2">Política de Privacidad y Protección de Datos</h1>
           <p className="text-xs text-gray-400 mt-1">
-            Conforme a la Ley N° 29733 (Ley de Protección de Datos Personales del Perú) • Última actualización: 4 de agosto de 2026
+            Conforme a la Ley N° 29733 (Ley de Protección de Datos Personales del Perú) • Versión v1.0 · Última actualización: 20 de noviembre de 2026
           </p>
         </div>
 
@@ -36,6 +36,9 @@ export default function PrivacidadPage() {
             <h2 className="text-lg font-bold text-emerald-400">1. Marco Legal y Titularidad</h2>
             <p>
               En <strong>FinanceFlow</strong> (en adelante, "la Aplicación"), tratamos sus datos personales en cumplimiento con la <strong>Ley N° 29733 (Ley de Protección de Datos Personales de la República del Perú)</strong> y su Reglamento aprobado por <strong>D.S. 003-2013-JUS</strong>.
+            </p>
+            <p className="text-xs text-gray-400">
+              <strong>Titular del banco de datos y responsable del tratamiento:</strong> Sebastian Rodrigo Arce Bracamonte (persona natural), RUC 10717199567, Tacna, Perú. <strong>Contacto:</strong> financeflowvalt@gmail.com.
             </p>
           </section>
 
@@ -77,28 +80,41 @@ export default function PrivacidadPage() {
                 </thead>
                 <tbody className="divide-y divide-gray-800">
                   <tr>
-                    <td className="p-2.5 font-semibold">Flow.cl / Mercado Pago / Stripe</td>
-                    <td className="p-2.5">Chile / México / EE.UU.</td>
-                    <td className="p-2.5">Procesamiento seguro de suscripciones Pro</td>
+                    <td className="p-2.5 font-semibold">Culqi</td>
+                    <td className="p-2.5">Perú</td>
+                    <td className="p-2.5">Procesamiento de pagos de la suscripción Pro (los datos de la tarjeta los recibe Culqi; FinanceFlow no los almacena)</td>
                   </tr>
                   <tr>
                     <td className="p-2.5 font-semibold">MongoDB Atlas</td>
-                    <td className="p-2.5">Estados Unidos / EE.UU.</td>
-                    <td className="p-2.5">Almacenamiento seguro cifrado en la nube</td>
+                    <td className="p-2.5">Estados Unidos*</td>
+                    <td className="p-2.5">Almacenamiento de la base de datos</td>
                   </tr>
                   <tr>
-                    <td className="p-2.5 font-semibold">Google Gemini API</td>
-                    <td className="p-2.5">Estados Unidos / EE.UU.</td>
-                    <td className="p-2.5">Lectura automatizada OCR de comprobantes</td>
+                    <td className="p-2.5 font-semibold">Render / Vercel</td>
+                    <td className="p-2.5">Estados Unidos*</td>
+                    <td className="p-2.5">Alojamiento del servidor y de la página web</td>
                   </tr>
                   <tr>
-                    <td className="p-2.5 font-semibold">Resend Inc.</td>
-                    <td className="p-2.5">Estados Unidos / EE.UU.</td>
-                    <td className="p-2.5">Envío de emails operacionales de recuperación</td>
+                    <td className="p-2.5 font-semibold">Google (Gemini API)</td>
+                    <td className="p-2.5">Estados Unidos</td>
+                    <td className="p-2.5">Lectura automatizada (OCR) de las imágenes de comprobantes que usted envía</td>
+                  </tr>
+                  <tr>
+                    <td className="p-2.5 font-semibold">Resend / Brevo</td>
+                    <td className="p-2.5">Estados Unidos / Unión Europea*</td>
+                    <td className="p-2.5">Envío de correos operativos (por ejemplo, recuperación de contraseña)</td>
+                  </tr>
+                  <tr>
+                    <td className="p-2.5 font-semibold">Sentry</td>
+                    <td className="p-2.5">Estados Unidos*</td>
+                    <td className="p-2.5">Registro de errores técnicos de la aplicación</td>
                   </tr>
                 </tbody>
               </table>
             </div>
+            <p className="text-xs text-gray-500">
+              * País según la región contratada con cada proveedor. Estos proveedores actúan como encargados del tratamiento y solo reciben los datos necesarios para su función.
+            </p>
           </section>
 
           <section className="space-y-2">
@@ -113,7 +129,7 @@ export default function PrivacidadPage() {
               <li><strong>Oposición:</strong> Oponerse al tratamiento de sus datos para fines específicos.</li>
             </ul>
             <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl text-xs text-emerald-300">
-              <strong>📧 Procedimiento ARCO:</strong> Para ejercer cualquiera de sus derechos, envíe una solicitud firmada adjuntando copia de su documento de identidad (DNI o Pasaporte) a la dirección de correo: <span className="font-bold underline">privacidad@financeflow.com</span>. Responderemos a su solicitud en los plazos legales establecidos.
+              <strong>📧 Procedimiento ARCO:</strong> Para ejercer cualquiera de sus derechos, envíe una solicitud firmada adjuntando copia de su documento de identidad (DNI o Pasaporte) a la dirección de correo: <span className="font-bold underline">financeflowvalt@gmail.com</span>. Responderemos a su solicitud en los plazos legales establecidos.
             </div>
           </section>
 
@@ -121,6 +137,16 @@ export default function PrivacidadPage() {
             <h2 className="text-lg font-bold text-emerald-400">6. Plazo de Conservación de Datos</h2>
             <p>
               Los datos personales se conservarán mientras la cuenta de usuario permanezca activa o hasta que el usuario ejerza su derecho de cancelación de datos, tras lo cual se procederá a su supresión segura.
+            </p>
+          </section>
+
+          <section className="space-y-2">
+            <h2 className="text-lg font-bold text-emerald-400">7. Consentimiento</h2>
+            <p>
+              Al crear su cuenta usted acepta esta política de forma expresa marcando la casilla correspondiente. Registramos la versión de la política aceptada y la fecha. Si la política cambia de forma importante, se lo informaremos y se le pedirá aceptarla de nuevo.
+            </p>
+            <p className="text-xs text-gray-400">
+              <strong>Lectura de comprobantes (OCR):</strong> al escanear un comprobante, la imagen se envía a Google (Estados Unidos) para extraer el monto y los datos. Antes del primer escaneo se le pedirá confirmar que está de acuerdo. Usted puede dejar de usar esta función en cualquier momento.
             </p>
           </section>
 

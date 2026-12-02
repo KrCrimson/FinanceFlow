@@ -18,6 +18,9 @@ export function useImageToMovimiento() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
+  // Ley 29733: antes del primer escaneo hay que aceptar que la imagen se envía a Google (EE.UU.)
+  const [necesitaConsentimiento, setNecesitaConsentimiento] = useState(false);
+  const [archivoPendiente, setArchivoPendiente] = useState(null);
 
   const fileToBase64 = (file) => new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -61,6 +64,13 @@ export function useImageToMovimiento() {
         return;
       }
 
+      // Falta aceptar el aviso del OCR: se guarda la imagen y se pide confirmación (no se consumió cupo).
+      if (response.status === 403 && res.requiereConsentimientoOcr) {
+        setArchivoPendiente(file);
+        setNecesitaConsentimiento(true);
+        return;
+      }
+
       // Límite mensual del plan gratuito: se muestra el aviso del servidor (no hay otro servicio de respaldo).
       if (response.status === 403 && res.limiteAlcanzado) {
         setError(res.error || 'Alcanzaste el límite mensual de escaneos. Actualiza a Pro para uso ilimitado.');
@@ -76,5 +86,29 @@ export function useImageToMovimiento() {
     }
   };
 
-  return { processImage, loading, result, error };
+  const aceptarConsentimiento = async () => {
+    const API_BASE = process.env.REACT_APP_API_URL || 'https://financeflow-backend-4fbw.onrender.com';
+    const token = localStorage.getItem('token');
+    try {
+      const r = await fetch(`${API_BASE}/api/movimientos/ocr/consentimiento`, {
+        method: 'POST',
+        headers: { ...(token && { 'Authorization': `Bearer ${token}` }) }
+      });
+      if (!r.ok) throw new Error('No se pudo registrar la aceptación');
+      const pendiente = archivoPendiente;
+      setNecesitaConsentimiento(false);
+      setArchivoPendiente(null);
+      if (pendiente) await processImage(pendiente);
+    } catch (e) {
+      setNecesitaConsentimiento(false);
+      setError('No se pudo registrar tu aceptación. Inténtalo de nuevo.');
+    }
+  };
+
+  const rechazarConsentimiento = () => {
+    setNecesitaConsentimiento(false);
+    setArchivoPendiente(null);
+  };
+
+  return { processImage, loading, result, error, necesitaConsentimiento, aceptarConsentimiento, rechazarConsentimiento };
 }

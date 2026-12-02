@@ -161,7 +161,7 @@ describe('OCR de comprobantes - cuota mensual del plan gratuito', () => {
 
   beforeEach(() => {
     ocrService = require('../services/ocr.service');
-    jest.spyOn(Usuario, 'findById').mockResolvedValue({ _id: 'user1', estado: 'activo', ultimoReinicioOcr: new Date() });
+    jest.spyOn(Usuario, 'findById').mockResolvedValue({ _id: 'user1', estado: 'activo', ultimoReinicioOcr: new Date(), consentimiento: { ocrAceptadoEn: new Date() } });
     jest.spyOn(Usuario, 'updateOne').mockResolvedValue({});
   });
 
@@ -185,6 +185,28 @@ describe('OCR de comprobantes - cuota mensual del plan gratuito', () => {
     const res = await request(app).post(ruta).set(auth).send(imagen);
     expect(res.status).toBe(200);
     expect(res.body).toEqual({ success: true, data: { monto: 25, nombre: 'Bodega' } });
+  });
+
+  it('sin aviso OCR aceptado responde 403, no envía la imagen y no consume cupo (Ley 29733)', async () => {
+    Usuario.findById.mockResolvedValue({ _id: 'user1', estado: 'activo', ultimoReinicioOcr: new Date(), consentimiento: {} });
+    const enviar = jest.spyOn(ocrService, 'analizarComprobante').mockResolvedValue({ monto: 1 });
+    const cupo = jest.spyOn(Usuario, 'findOneAndUpdate').mockResolvedValue({});
+    const res = await request(app).post('/api/movimientos/ocr').set('Authorization', `Bearer ${token}`).send({ imageBase64: 'a'.repeat(200), mimeType: 'image/jpeg' });
+    expect(res.status).toBe(403);
+    expect(res.body.requiereConsentimientoOcr).toBe(true);
+    expect(enviar).not.toHaveBeenCalled();
+    expect(cupo).not.toHaveBeenCalled();
+  });
+
+  it('POST /ocr/consentimiento guarda la fecha de aceptación del propio usuario', async () => {
+    const res = await request(app).post('/api/movimientos/ocr/consentimiento').set('Authorization', `Bearer ${token}`);
+    expect(res.status).toBe(200);
+    expect(Usuario.updateOne).toHaveBeenCalledWith({ _id: 'user1' }, { $set: { 'consentimiento.ocrAceptadoEn': expect.any(Date) } });
+  });
+
+  it('POST /ocr/consentimiento exige sesión', async () => {
+    const res = await request(app).post('/api/movimientos/ocr/consentimiento');
+    expect(res.status).toBe(401);
   });
 
   it('si el OCR falla devuelve el escaneo consumido al usuario gratuito', async () => {

@@ -249,7 +249,7 @@ describe('movimientos.service - listarMovimientos (ingresos recurrentes)', () =>
   });
 
   it('si falla la auto-generación igual devuelve los movimientos', async () => {
-    jest.spyOn(console, 'error').mockImplementation(() => {});
+    jest.spyOn(console, 'error').mockImplementation(() => { });
     Movimiento.prototype.save.mockRejectedValue(new Error('db caída'));
     conLista([recurrente(new Date(2026, 8, 15, 12))]);
     const r = await movimientosService.listarMovimientos('user1');

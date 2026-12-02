@@ -85,12 +85,12 @@ export async function loginMfa(mfaToken, codigo) {
   }
 }
 
-export async function register(nombre, email, password) {
+export async function register(nombre, email, password, aceptaPolitica = false) {
   try {
     const res = await fetch(`${API_BASE_URL}/api/usuarios/register`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ nombre, email, password })
+      body: JSON.stringify({ nombre, email, password, aceptaPolitica })
     });
     if (!res.ok) {
       const errorData = await res.json();

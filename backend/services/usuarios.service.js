@@ -42,6 +42,8 @@ const esAdministrador = (usuario) => {
 
 const MFA_MAX_INTENTOS = 5;
 const MFA_BLOQUEO_MS = 15 * 60 * 1000;
+// Versión vigente de la Política de Privacidad (debe coincidir con frontend/src/pages/PrivacidadPage.jsx).
+const POLITICA_VERSION = 'v1.0-2026-11-20';
 
 module.exports = {
   // Registro seguro de usuario
@@ -67,6 +69,8 @@ module.exports = {
       creadoEn: new Date(),
       actualizadoEn: new Date(),
       estado: 'activo',
+      // Solo se registra consentimiento si el cliente lo dio; la ruta ya exige aceptaPolitica=true.
+      ...(data.aceptaPolitica === true && { consentimiento: { politicaVersion: POLITICA_VERSION, aceptadoEn: new Date() } }),
     });
     await usuario.save();
     return {
