@@ -21,6 +21,16 @@ npm test                 # Jest
 
 La app **no usa variables de entorno**: la dirección de la API está escrita en `src/config/env.js` y hoy apunta al backend publicado. Para probar contra tu computadora, cambia ahí `API_URL`.
 
+## SDK compartido
+
+Las llamadas a la API pasan por [`../sdk`](../sdk/README.md) (`@financeflow/sdk`, dependencia local `file:../sdk`). Como vive fuera de esta carpeta, `metro.config.js` se lo indica a Metro. Para compilar con EAS, la carpeta `sdk/` debe estar en el repositorio (lo está) y se versiona `package-lock.json`, que EAS exige.
+
+Comprobar que todo empaqueta sin compilar en la nube:
+
+```bash
+npx expo export --platform android --output-dir dist
+```
+
 ## Estructura
 
 | Carpeta | Contenido |

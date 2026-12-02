@@ -142,6 +142,7 @@ function createClient({ baseURL, token = null, timeout = 15000, onUnauthorized, 
       solicitarPro: (payload) => post("/pagos/solicitar-pro", payload),
       checkoutDirecto: (payload) => post("/pagos/checkout-directo", payload),
       crearCargoCulqi: (payload) => post("/pagos/crear-cargo-culqi", payload),
+      toggleDevPlan: (email) => post("/pagos/toggle-dev-plan", { email }), // solo fuera de producción
     },
   };
 }

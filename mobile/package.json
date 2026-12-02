@@ -10,6 +10,7 @@
     "test": "jest"
   },
   "dependencies": {
+    "@financeflow/sdk": "file:../sdk",
     "expo": "~54.0.36",
     "expo-image-picker": "~17.0.11",
     "expo-status-bar": "~3.0.9",
