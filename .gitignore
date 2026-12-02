@@ -202,3 +202,9 @@ scratch/
 
 # Recortes de capturas que solo usa la presentación del curso
 documentacion/05-pruebas/evidencia_cap04/recortes/
+
+# Notas privadas de traspaso para asistentes de IA (no forman parte del sistema)
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.local.md
+GEMINI.md
