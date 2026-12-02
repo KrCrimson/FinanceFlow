@@ -41,6 +41,8 @@ jobs:
         run: npm run test:integration
         env:
           NODE_ENV: test
+          # Versión fija de mongod: sin ella se descarga la más nueva y falla el saludo del cliente (error 'driver')
+          MONGOMS_VERSION: '8.0.4'
           JWT_SECRET: testsecretkey1234567890
 
   frontend:
