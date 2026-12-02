@@ -76,7 +76,10 @@ export const apiFetch = async (endpoint, options = {}) => {
         });
       }
     }
-    throw new Error(data.error || data.message || "Algo salió mal");
+    const error = new Error(data.error || data.message || "Algo salió mal");
+    error.status = response.status;
+    error.data = data; // conserva banderas del servidor (p. ej. requiereConsentimientoOcr)
+    throw error;
   }
 
   return data;
@@ -162,6 +165,11 @@ export const analyzeReceiptWithOCR = async (
     method: "POST",
     body: JSON.stringify({ imageBase64, mimeType }),
   });
+};
+
+// Ley 29733: el servidor exige aceptar el envío de la imagen a Google antes del primer OCR
+export const acceptOcrConsent = async () => {
+  return await apiFetch("/movimientos/ocr/consentimiento", { method: "POST" });
 };
 
 // Endpoints de Pagos y Suscripción Pro

@@ -15,3 +15,29 @@ describe('Mobile Config & API Environment', () => {
     expect(API_URL).toBe('https://financeflow-backend-4fbw.onrender.com/api');
   });
 });
+
+describe('Consentimiento OCR (Ley 29733)', () => {
+  const { apiFetch, acceptOcrConsent } = require('../src/services/api');
+  const respuesta = (status, body) => ({ ok: status < 400, status, json: async () => body });
+
+  afterEach(() => { delete global.fetch; });
+
+  it('conserva status y datos del servidor en el error (requiereConsentimientoOcr)', async () => {
+    global.fetch = jest.fn().mockResolvedValue(
+      respuesta(403, { error: 'Debes aceptar', requiereConsentimientoOcr: true }),
+    );
+    await expect(apiFetch('/movimientos/ocr', { method: 'POST' })).rejects.toMatchObject({
+      message: 'Debes aceptar',
+      status: 403,
+      data: { requiereConsentimientoOcr: true },
+    });
+  });
+
+  it('acceptOcrConsent hace POST a /movimientos/ocr/consentimiento', async () => {
+    global.fetch = jest.fn().mockResolvedValue(respuesta(200, { success: true }));
+    await acceptOcrConsent();
+    const [url, opts] = global.fetch.mock.calls[0];
+    expect(url).toBe(`${API_URL}/movimientos/ocr/consentimiento`);
+    expect(opts.method).toBe('POST');
+  });
+});
