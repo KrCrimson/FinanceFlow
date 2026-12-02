@@ -93,3 +93,28 @@ jobs:
 
       - name: 🧪 Run SDK tests
         run: npm test
+
+  mobile:
+    name: 📱 Móvil (empaquetado con el SDK)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./mobile
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 🟢 Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      # npm ci usa el lockfile versionado: el mismo que usará EAS.
+      - name: ⚙️ Install dependencies
+        run: npm ci
+
+      # Falla si Metro no resuelve el SDK compartido o hay un import roto.
+      - name: 📦 Empaquetar la app (Android)
+        run: npx expo export --platform android --output-dir dist
+        env:
+          CI: true

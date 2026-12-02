@@ -16,28 +16,30 @@ describe('Mobile Config & API Environment', () => {
   });
 });
 
-describe('Consentimiento OCR (Ley 29733)', () => {
-  const { apiFetch, acceptOcrConsent } = require('../src/services/api');
+describe('Consentimiento OCR (Ley 29733) vía SDK', () => {
+  const { analyzeReceiptWithOCR, acceptOcrConsent, setAuthToken } = require('../src/services/api');
   const respuesta = (status, body) => ({ ok: status < 400, status, json: async () => body });
 
-  afterEach(() => { delete global.fetch; });
+  afterEach(() => { delete global.fetch; setAuthToken(null); });
 
   it('conserva status y datos del servidor en el error (requiereConsentimientoOcr)', async () => {
     global.fetch = jest.fn().mockResolvedValue(
       respuesta(403, { error: 'Debes aceptar', requiereConsentimientoOcr: true }),
     );
-    await expect(apiFetch('/movimientos/ocr', { method: 'POST' })).rejects.toMatchObject({
+    await expect(analyzeReceiptWithOCR('b64')).rejects.toMatchObject({
       message: 'Debes aceptar',
       status: 403,
       data: { requiereConsentimientoOcr: true },
     });
   });
 
-  it('acceptOcrConsent hace POST a /movimientos/ocr/consentimiento', async () => {
+  it('acceptOcrConsent hace POST a /movimientos/ocr/consentimiento con el token', async () => {
     global.fetch = jest.fn().mockResolvedValue(respuesta(200, { success: true }));
+    setAuthToken('tok');
     await acceptOcrConsent();
     const [url, opts] = global.fetch.mock.calls[0];
     expect(url).toBe(`${API_URL}/movimientos/ocr/consentimiento`);
     expect(opts.method).toBe('POST');
+    expect(opts.headers.Authorization).toBe('Bearer tok');
   });
 });

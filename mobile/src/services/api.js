@@ -2,7 +2,7 @@
  * ═══ FinanceFlow · Trazabilidad ═══
  * Archivo .........: mobile/src/services/api.js
  * Capa / módulo ...: Prototipo móvil · Fuera del alcance de esta versión (SRS III.4)
- * Función .........: Comunicación con la API y renovación de sesión del prototipo móvil.
+ * Función .........: Capa fina sobre el SDK compartido (@financeflow/sdk); conserva los nombres que usan las pantallas.
  * Depende de ......: mobile/src/config/env.js
  * Lo usan .........: mobile/App.js
  *                    mobile/src/components/CajaChicaMobileModal.js
@@ -21,215 +21,55 @@
  * Autores .........: Grupo G03 – Sebastian Arce Bracamonte, Brant Antony Chata Choque
  * ════════════════════════════════════════════════════════════
  */
+import { createClient } from "@financeflow/sdk";
 import { API_URL } from "../config/env";
 
-let userToken = null;
-let isRefreshing = false;
-let refreshSubscribers = [];
+const api = createClient({ baseURL: API_URL });
 
-const subscribeTokenRefresh = (cb) => {
-  refreshSubscribers.push(cb);
-};
+export const setAuthToken = (token) => api.setToken(token);
+export const getAuthToken = () => api.getToken();
 
-const onRefreshed = (token) => {
-  refreshSubscribers.map((cb) => cb(token));
-  refreshSubscribers = [];
-};
+// Autenticación
+export const loginUser = (email, password) => api.auth.login(email, password);
 
-export const setAuthToken = (token) => {
-  userToken = token;
-};
+export const registerUser = (nombre, email, password, aceptaPolitica = false) =>
+  api.auth.register({ nombre, email, password, aceptaPolitica });
 
-export const getAuthToken = () => {
-  return userToken;
-};
+export const forgotPassword = (email) => api.auth.forgotPassword(email);
 
-export const apiFetch = async (endpoint, options = {}) => {
-  const headers = {
-    "Content-Type": "application/json",
-    ...(options.headers || {}),
-  };
+// Movimientos
+export const fetchMovimientos = () => api.movimientos.list();
+export const createMovimiento = (data) => api.movimientos.create(data);
+export const toggleMovimientoEstado = (id) => api.movimientos.toggleEstado(id);
+export const updateMovimiento = (id, data) => api.movimientos.update(id, data);
 
-  if (userToken) {
-    headers["Authorization"] = `Bearer ${userToken}`;
-  }
+// OCR (Ley 29733: el servidor exige aceptar el envío de la imagen a Google antes del primer uso)
+export const analyzeReceiptWithOCR = (imageBase64, mimeType = "image/jpeg") =>
+  api.movimientos.ocr(imageBase64, mimeType);
+export const acceptOcrConsent = () => api.movimientos.acceptOcrConsent();
 
-  const response = await fetch(`${API_URL}${endpoint}`, {
-    ...options,
-    headers,
-  });
-
-  const data = await response.json();
-
-  if (!response.ok) {
-    if (response.status === 401 && !options._isRetry) {
-      if (isRefreshing) {
-        return new Promise((resolve) => {
-          subscribeTokenRefresh((newToken) => {
-            options.headers = {
-              ...options.headers,
-              Authorization: `Bearer ${newToken}`,
-            };
-            options._isRetry = true;
-            resolve(apiFetch(endpoint, options));
-          });
-        });
-      }
-    }
-    const error = new Error(data.error || data.message || "Algo salió mal");
-    error.status = response.status;
-    error.data = data; // conserva banderas del servidor (p. ej. requiereConsentimientoOcr)
-    throw error;
-  }
-
-  return data;
-};
-
-// Endpoints de Autenticación
-export const loginUser = async (email, password) => {
-  const data = await apiFetch("/usuarios/login", {
-    method: "POST",
-    body: JSON.stringify({ email, password }),
-  });
-  if (data.token) {
-    setAuthToken(data.token);
-  }
-  return data;
-};
-
-export const registerUser = async (nombre, email, password, aceptaPolitica = false) => {
-  return await apiFetch("/usuarios/register", {
-    method: "POST",
-    body: JSON.stringify({ nombre, email, password, aceptaPolitica }),
-  });
-};
-
-export const forgotPassword = async (email) => {
-  return await apiFetch("/usuarios/forgot-password", {
-    method: "POST",
-    body: JSON.stringify({ email }),
-  });
-};
-
-// Endpoints de Movimientos
-export const fetchMovimientos = async () => {
-  return await apiFetch("/movimientos");
-};
-
-export const createMovimiento = async (movimientoData) => {
-  return await apiFetch("/movimientos", {
-    method: "POST",
-    body: JSON.stringify(movimientoData),
-  });
-};
-
-export const toggleMovimientoEstado = async (id) => {
-  return await apiFetch(`/movimientos/${id}/inhabilitar`, {
-    method: "PATCH",
-  });
-};
-
-export const updateMovimiento = async (id, movimientoData) => {
-  return await apiFetch(`/movimientos/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(movimientoData),
-  });
-};
-
-// Endpoints de Arqueos / Cierres
+// Arqueos / Cierres
 export const fetchCierresPendientes = async (localDate) => {
   try {
-    const query = localDate ? `?localDate=${localDate}` : "";
-    return await apiFetch(`/cierres/pendientes${query}`);
+    return await api.cierres.pendientes(localDate);
   } catch (err) {
     return null;
   }
 };
+export const crearCierre = (data) => api.cierres.create(data);
+export const fetchResumenPeriodo = (tipo, periodo) => api.cierres.resumen(tipo, periodo);
 
-export const crearCierre = async (cierreData) => {
-  return await apiFetch("/cierres", {
-    method: "POST",
-    body: JSON.stringify(cierreData),
-  });
-};
+// Pagos y suscripción Pro
+export const solicitarPlanPro = (email, metodo, nroOperacion, monto) =>
+  api.pagos.solicitarPro({ email, metodo, nroOperacion, monto });
 
-export const fetchResumenPeriodo = async (tipo, periodo) => {
-  return await apiFetch(`/cierres/resumen?tipo=${tipo}&periodo=${periodo}`);
-};
+export const checkoutDirectoPro = (email, metodo, pais, monto, moneda) =>
+  api.pagos.checkoutDirecto({ email, metodo, pais, monto, moneda });
 
-export const analyzeReceiptWithOCR = async (
-  imageBase64,
-  mimeType = "image/jpeg",
-) => {
-  return await apiFetch("/movimientos/ocr", {
-    method: "POST",
-    body: JSON.stringify({ imageBase64, mimeType }),
-  });
-};
+export const toggleDevPlan = (email) => api.pagos.toggleDevPlan(email);
 
-// Ley 29733: el servidor exige aceptar el envío de la imagen a Google antes del primer OCR
-export const acceptOcrConsent = async () => {
-  return await apiFetch("/movimientos/ocr/consentimiento", { method: "POST" });
-};
-
-// Endpoints de Pagos y Suscripción Pro
-export const solicitarPlanPro = async (email, metodo, nroOperacion, monto) => {
-  return await apiFetch("/pagos/solicitar-pro", {
-    method: "POST",
-    body: JSON.stringify({ email, metodo, nroOperacion, monto }),
-  });
-};
-
-export const checkoutDirectoPro = async (
-  email,
-  metodo,
-  pais,
-  monto,
-  moneda,
-) => {
-  return await apiFetch("/pagos/checkout-directo", {
-    method: "POST",
-    body: JSON.stringify({ email, metodo, pais, monto, moneda }),
-  });
-};
-
-export const toggleDevPlan = async (email) => {
-  return await apiFetch("/pagos/toggle-dev-plan", {
-    method: "POST",
-    body: JSON.stringify({ email }),
-  });
-};
-
-export const getEstadoPlan = async (email) => {
-  try {
-    return await apiFetch(`/pagos/estado-plan/${encodeURIComponent(email)}`);
-  } catch (err) {
-    return { esPremium: false, planTipo: "free" };
-  }
-};
-
-// Endpoints de Recordatorios / Préstamos
-export const fetchRecordatorios = async () => {
-  return await apiFetch("/recordatorios");
-};
-
-export const createRecordatorio = async (recordatorioData) => {
-  return await apiFetch("/recordatorios", {
-    method: "POST",
-    body: JSON.stringify(recordatorioData),
-  });
-};
-
-export const updateRecordatorio = async (id, recordatorioData) => {
-  return await apiFetch(`/recordatorios/${id}`, {
-    method: "PUT",
-    body: JSON.stringify(recordatorioData),
-  });
-};
-
-export const deleteRecordatorio = async (id) => {
-  return await apiFetch(`/recordatorios/${id}`, {
-    method: "DELETE",
-  });
-};
-
+// Recordatorios / Préstamos
+export const fetchRecordatorios = () => api.recordatorios.list();
+export const createRecordatorio = (data) => api.recordatorios.create(data);
+export const updateRecordatorio = (id, data) => api.recordatorios.update(id, data);
+export const deleteRecordatorio = (id) => api.recordatorios.remove(id);

@@ -40,4 +40,7 @@ npm test
 
 ## Estado
 
-Versión 2.0: reescritura ligera. La web (`frontend/src/sdk`) y el móvil (`mobile/src/services/api.js`) **todavía usan sus copias propias**; pasarlas a este paquete es la siguiente etapa.
+Versión 2.0: reescritura ligera.
+
+- **Móvil**: ya lo usa (`mobile/src/services/api.js` es una capa fina sobre este paquete). Se instala como `"@financeflow/sdk": "file:../sdk"` y `mobile/metro.config.js` le indica a Metro dónde está, porque queda fuera de la carpeta del proyecto.
+- **Web**: **todavía no**. `frontend/` sigue con sus servicios y adaptadores propios (`frontend/src/services`, `frontend/src/sdk`); migrarla es trabajo aparte porque toca 13 páginas y sus pruebas.
