@@ -20,7 +20,7 @@
  * Autores .........: Grupo G03 – Sebastian Arce Bracamonte, Brant Antony Chata Choque
  * ════════════════════════════════════════════════════════════
  */
-import React, { useState } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import {
   View,
   Text,
@@ -29,6 +29,8 @@ import {
   Platform,
   StatusBar,
   Image,
+  ScrollView,
+  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import SplashScreen from "./src/screens/SplashScreen";
@@ -41,8 +43,17 @@ import ReportsScreen from "./src/screens/ReportsScreen";
 import ProfileScreen from "./src/screens/ProfileScreen";
 import RemindersScreen from "./src/screens/RemindersScreen";
 import PlannerScreen from "./src/screens/PlannerScreen";
-import { setAuthToken } from "./src/services/api";
+import { setAuthToken, setUnauthorizedHandler } from "./src/services/api";
 import { getMobileCurrencySymbol } from "./src/utils/currency";
+
+const TABS = [
+  { id: "dashboard", label: "🏠 Dashboard" },
+  { id: "newMovement", label: "➕ Nuevo" },
+  { id: "reports", label: "📊 Reportes" },
+  { id: "reminders", label: "🔔 Recordatorios" },
+  { id: "planner", label: "🎯 Metas" },
+  { id: "profile", label: "👤 Perfil" },
+];
 
 const STATUSBAR_HEIGHT =
   Platform.OS === "android" ? StatusBar.currentHeight || 24 : 0;
@@ -54,6 +65,32 @@ export default function App() {
   const [isDarkMode, setIsDarkMode] = useState(true); // Por defecto modo oscuro como la Web
 
   const [currency, setCurrency] = useState(getMobileCurrencySymbol());
+
+  // Para centrar la pestaña activa en la barra deslizable
+  const navScrollRef = useRef(null);
+  const navPos = useRef({});
+  const navWidth = useRef(0);
+
+  useEffect(() => {
+    const pos = navPos.current[activeTab];
+    if (pos && navScrollRef.current) {
+      navScrollRef.current.scrollTo({
+        x: Math.max(0, pos.x + pos.w / 2 - navWidth.current / 2),
+        animated: true,
+      });
+    }
+  }, [activeTab]);
+
+  // Si el servidor responde 401 con la sesión abierta (token vencido), volver al inicio de sesión
+  useEffect(() => {
+    setUnauthorizedHandler(() => {
+      setUser(null);
+      setAuthToken(null);
+      setCurrentScreen("login");
+      Alert.alert("Sesión vencida", "Vuelve a iniciar sesión para continuar.");
+    });
+    return () => setUnauthorizedHandler(null);
+  }, []);
 
   const handleLoginSuccess = (userData) => {
     setUser(userData);
@@ -131,109 +168,41 @@ export default function App() {
           </TouchableOpacity>
         </View>
 
-        {/* Menú de Pestañas */}
+        {/* Menú de pestañas: se desliza horizontalmente y centra la pestaña activa */}
         <View style={themeNav.navMenu}>
-          <TouchableOpacity
-            style={[
-              themeNav.navItem,
-              activeTab === "dashboard" && themeNav.navItemActive,
-            ]}
-            onPress={() => setActiveTab("dashboard")}
+          <ScrollView
+            ref={navScrollRef}
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            onLayout={(e) => {
+              navWidth.current = e.nativeEvent.layout.width;
+            }}
+            contentContainerStyle={styles.navScrollContent}
           >
-            <Text
-              style={[
-                themeNav.navItemText,
-                activeTab === "dashboard" && themeNav.navItemTextActive,
-              ]}
-            >
-              🏠 Dashboard
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              themeNav.navItem,
-              activeTab === "newMovement" && themeNav.navItemActive,
-            ]}
-            onPress={() => setActiveTab("newMovement")}
-          >
-            <Text
-              style={[
-                themeNav.navItemText,
-                activeTab === "newMovement" && themeNav.navItemTextActive,
-              ]}
-            >
-              ➕ Nuevo
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              themeNav.navItem,
-              activeTab === "reports" && themeNav.navItemActive,
-            ]}
-            onPress={() => setActiveTab("reports")}
-          >
-            <Text
-              style={[
-                themeNav.navItemText,
-                activeTab === "reports" && themeNav.navItemTextActive,
-              ]}
-            >
-              📊 Reportes
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              themeNav.navItem,
-              activeTab === "reminders" && themeNav.navItemActive,
-            ]}
-            onPress={() => setActiveTab("reminders")}
-          >
-            <Text
-              style={[
-                themeNav.navItemText,
-                activeTab === "reminders" && themeNav.navItemTextActive,
-              ]}
-            >
-              🔔 Recs
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              themeNav.navItem,
-              activeTab === "planner" && themeNav.navItemActive,
-            ]}
-            onPress={() => setActiveTab("planner")}
-          >
-            <Text
-              style={[
-                themeNav.navItemText,
-                activeTab === "planner" && themeNav.navItemTextActive,
-              ]}
-            >
-              🎯 Metas
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              themeNav.navItem,
-              activeTab === "profile" && themeNav.navItemActive,
-            ]}
-            onPress={() => setActiveTab("profile")}
-          >
-            <Text
-              style={[
-                themeNav.navItemText,
-                activeTab === "profile" && themeNav.navItemTextActive,
-              ]}
-            >
-              👤 Perfil
-            </Text>
-          </TouchableOpacity>
+            {TABS.map((tab) => {
+              const activa = activeTab === tab.id;
+              return (
+                <TouchableOpacity
+                  key={tab.id}
+                  style={[themeNav.navItem, activa && themeNav.navItemActive]}
+                  onPress={() => setActiveTab(tab.id)}
+                  onLayout={(e) => {
+                    navPos.current[tab.id] = {
+                      x: e.nativeEvent.layout.x,
+                      w: e.nativeEvent.layout.width,
+                    };
+                  }}
+                  activeOpacity={0.8}
+                >
+                  <Text
+                    style={[themeNav.navItemText, activa && themeNav.navItemTextActive]}
+                  >
+                    {tab.label}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
         </View>
       </View>
 
@@ -301,6 +270,11 @@ const styles = StyleSheet.create({
   screenContent: {
     flex: 1,
   },
+  navScrollContent: {
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 2,
+  },
 });
 
 const lightNavStyles = StyleSheet.create({
@@ -329,15 +303,13 @@ const lightNavStyles = StyleSheet.create({
     fontWeight: "bold",
   },
   navMenu: {
-    flexDirection: "row",
-    justifyContent: "space-around",
     backgroundColor: "rgba(255, 255, 255, 0.4)",
     borderRadius: 10,
     padding: 4,
   },
   navItem: {
-    paddingVertical: 6,
-    paddingHorizontal: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
     borderRadius: 8,
   },
   navItemActive: {
@@ -345,7 +317,7 @@ const lightNavStyles = StyleSheet.create({
   },
   navItemText: {
     color: "#065F46",
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: "bold",
   },
   navItemTextActive: {
@@ -379,15 +351,13 @@ const darkNavStyles = StyleSheet.create({
     fontWeight: "bold",
   },
   navMenu: {
-    flexDirection: "row",
-    justifyContent: "space-around",
     backgroundColor: "rgba(17, 24, 39, 0.6)",
     borderRadius: 10,
     padding: 4,
   },
   navItem: {
-    paddingVertical: 6,
-    paddingHorizontal: 8,
+    paddingVertical: 8,
+    paddingHorizontal: 14,
     borderRadius: 8,
   },
   navItemActive: {
@@ -395,7 +365,7 @@ const darkNavStyles = StyleSheet.create({
   },
   navItemText: {
     color: "#A7F3D0",
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: "bold",
   },
   navItemTextActive: {

@@ -12,7 +12,7 @@
  * Autores .........: Grupo G03 – Sebastian Arce Bracamonte, Brant Antony Chata Choque
  * ════════════════════════════════════════════════════════════
  */
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   StyleSheet,
   Text,
@@ -33,7 +33,8 @@ import {
   setMobileCurrencySymbol,
 } from "../utils/currency";
 import PaywallModal from "../components/PaywallModal";
-import { toggleDevPlan } from "../services/api";
+import MfaMobileSection from "../components/MfaMobileSection";
+import { toggleDevPlan, updateProfile, fetchEstadoPlan } from "../services/api";
 
 export default function ProfileScreen({
   user,
@@ -41,29 +42,36 @@ export default function ProfileScreen({
   isDarkMode,
   onCurrencyChange,
 }) {
-  const [nombre, setNombre] = useState(user?.nombre || "sebastian");
-  const [email, setEmail] = useState(
-    user?.email || "sebastianarce2010@gmail.com",
-  );
+  const [nombre, setNombre] = useState(user?.nombre || "");
+  const [email, setEmail] = useState(user?.email || "");
   const [moneda, setMoneda] = useState(getMobileCurrencySymbol());
   const [saving, setSaving] = useState(false);
   const [showPaywall, setShowPaywall] = useState(false);
+  // Plan real de la cuenta (Gratis o Pro) y escaneos OCR usados este mes
+  const [plan, setPlan] = useState(null);
+  useEffect(() => {
+    fetchEstadoPlan().then(setPlan).catch(() => setPlan(null));
+  }, []);
   const [showNovedades, setShowNovedades] = useState(false);
 
   const handleReset = () => {
-    setNombre(user?.nombre || "sebastian");
-    setEmail(user?.email || "sebastianarce2010@gmail.com");
+    setNombre(user?.nombre || "");
+    setEmail(user?.email || "");
   };
 
-  const handleSave = () => {
-    setSaving(true);
-    setTimeout(() => {
-      setSaving(false);
+  const handleSave = async () => {
+    try {
+      setSaving(true);
+      await updateProfile({ nombre: nombre.trim(), email: email.trim() });
       Alert.alert(
         "¡Perfil Actualizado!",
         "Tu información personal ha sido guardada con éxito.",
       );
-    }, 500);
+    } catch (err) {
+      Alert.alert("No se pudo guardar", err.message || "Intenta de nuevo.");
+    } finally {
+      setSaving(false);
+    }
   };
 
   const handleCurrencySelect = (item) => {
@@ -188,7 +196,9 @@ export default function ProfileScreen({
           <Text style={styles.label}>📅 Miembro desde</Text>
           <View style={styles.disabledInput}>
             <Text style={styles.disabledInputText}>
-              18 de diciembre de 2025
+              {user?.creadoEn
+                ? new Date(user.creadoEn).toLocaleDateString("es-PE", { day: "numeric", month: "long", year: "numeric" })
+                : "—"}
             </Text>
           </View>
 
@@ -244,9 +254,9 @@ export default function ProfileScreen({
 
             <View style={styles.statBox}>
               <Text style={styles.statIcon}>💳</Text>
-              <Text style={styles.statLabel}>Tipo</Text>
+              <Text style={styles.statLabel}>Plan</Text>
               <Text style={[styles.statValue, { color: "#8B5CF6" }]}>
-                Usuario
+                {plan ? (plan.esPremium ? "Pro" : "Gratis") : "…"}
               </Text>
             </View>
           </View>
@@ -270,8 +280,8 @@ export default function ProfileScreen({
               lineHeight: 16,
             }}
           >
-            Accede a escaneo ilimitado de comprobantes, exportaciones contables
-            en Web, carreras de metas ilimitadas y soporte prioritario.
+            Accede a escaneo ilimitado de comprobantes, exportación de reportes
+            (Excel/CSV), metas ilimitadas y soporte prioritario.
           </Text>
 
           <TouchableOpacity
@@ -284,13 +294,19 @@ export default function ProfileScreen({
             }}
             onPress={() => setShowPaywall(true)}
             activeOpacity={0.8}
+            disabled={plan?.esPremium}
           >
             <Text
               style={{ color: "#111827", fontWeight: "bold", fontSize: 14 }}
             >
-              ⭐ Actualizar a Pro (S/ 19.90)
+              {plan?.esPremium ? "✅ Ya tienes FinanceFlow Pro" : "⭐ Actualizar a Pro (S/ 19.90)"}
             </Text>
           </TouchableOpacity>
+          {plan && !plan.esPremium && (
+            <Text style={{ color: "#A7F3D0", fontSize: 12, textAlign: "center" }}>
+              Escaneos OCR usados este mes: {plan.conteoOcrMes || 0} de 5
+            </Text>
+          )}
         </View>
 
         {/* Sección: Modo Desarrollador (Dev Controls) & Novedades */}
@@ -352,52 +368,8 @@ export default function ProfileScreen({
           </View>
         </View>
 
-        {/* Sección: Exportación Contable (Exclusiva de Web) */}
-        <View style={styles.card}>
-          <Text style={styles.cardSectionTitle}>
-            📥 Exportación de Reportes (PDF / Excel)
-          </Text>
-          <Text
-            style={{
-              color: "#6B7280",
-              fontSize: 12,
-              marginBottom: 12,
-              lineHeight: 16,
-            }}
-          >
-            Genera documentos contables oficiales de tus ingresos y egresos para
-            declaración o control de caja.
-          </Text>
-
-          <TouchableOpacity
-            style={{
-              backgroundColor: "#EEF2FF",
-              borderColor: "#C7D2FE",
-              borderWidth: 1,
-              paddingVertical: 12,
-              paddingHorizontal: 14,
-              borderRadius: 12,
-              alignItems: "center",
-              flexDirection: "row",
-              justifyContent: "center",
-              gap: 8,
-            }}
-            onPress={() => {
-              Alert.alert(
-                "🌐 Exportación Exclusiva de la Web",
-                "La generación e impresión de reportes contables en formatos PDF y Microsoft Excel es una función ejecutiva disponible ingresando desde tu navegador web en:\n\nhttps://financeflow-swart.vercel.app\n\n¡Ingresa desde tu computadora para descargar tus archivos!",
-                [{ text: "Entendido", style: "default" }],
-              );
-            }}
-            activeOpacity={0.8}
-          >
-            <Text
-              style={{ color: "#4338CA", fontWeight: "bold", fontSize: 13 }}
-            >
-              📄 Descargar PDF / Excel (Instrucciones)
-            </Text>
-          </TouchableOpacity>
-        </View>
+        {/* Verificación en dos pasos (MFA), igual que la web */}
+        <MfaMobileSection isDarkMode={isDarkMode} />
 
         {/* Sección: Configuración de Cuenta */}
         <View style={styles.card}>

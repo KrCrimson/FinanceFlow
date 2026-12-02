@@ -9,26 +9,28 @@
  * Autores .........: Grupo G03 – Sebastian Arce Bracamonte, Brant Antony Chata Choque
  * ════════════════════════════════════════════════════════════
  */
-import React, { useEffect } from 'react';
-import { StyleSheet, Text, View, ActivityIndicator, Image } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { StyleSheet, Text, Image, Animated } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 export default function SplashScreen({ onFinish }) {
+  // Solo el logo y el nombre, con una aparición suave
+  const opacidad = useRef(new Animated.Value(0)).current;
+
   useEffect(() => {
+    Animated.timing(opacidad, { toValue: 1, duration: 700, useNativeDriver: true }).start();
     const timer = setTimeout(() => {
       onFinish();
-    }, 2500);
+    }, 2000);
     return () => clearTimeout(timer);
   }, []);
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.logoContainer}>
-        <Image source={require('../../assets/logo.png')} style={{ width: 120, height: 90, resizeMode: 'contain', marginBottom: 12 }} />
+      <Animated.View style={[styles.logoContainer, { opacity: opacidad }]}>
+        <Image source={require('../../assets/logo.png')} style={styles.logo} />
         <Text style={styles.title}>FinanceFlow</Text>
-        <Text style={styles.subtitle}>Tu Sistema de Balance Personal</Text>
-      </View>
-      <ActivityIndicator size="large" color="#34D399" style={styles.loader} />
+      </Animated.View>
     </SafeAreaView>
   );
 }
@@ -44,24 +46,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center'
   },
-  logoIcon: {
-    fontSize: 80,
-    marginBottom: 20
+  logo: {
+    width: 140,
+    height: 105,
+    resizeMode: 'contain',
+    marginBottom: 14
   },
   title: {
     fontSize: 36,
     fontWeight: 'bold',
     color: '#065F46', // text-green-800
     letterSpacing: 1
-  },
-  subtitle: {
-    fontSize: 16,
-    color: '#059669', // text-green-600
-    marginTop: 8,
-    fontWeight: '500'
-  },
-  loader: {
-    position: 'absolute',
-    bottom: 80
   }
 });

@@ -35,16 +35,12 @@ import {
   toggleMovimientoEstado,
   fetchCierresPendientes,
   fetchResumenPeriodo,
+  fetchCierres,
+  reabrirCierre,
 } from "../services/api";
 import { getMobileCurrencySymbol } from "../utils/currency";
+import { opcionesDeMes, opcionDeMes, enMes } from "../utils/months";
 
-const MONTH_OPTIONS = [
-  { label: "Julio 2026", month: 6, year: 2026 },
-  { label: "Junio 2026", month: 5, year: 2026 },
-  { label: "Mayo 2026", month: 4, year: 2026 },
-  { label: "Abril 2026", month: 3, year: 2026 },
-  { label: "Todos los Meses", month: -1, year: -1 },
-];
 
 export default function DashboardScreen({
   user,
@@ -56,9 +52,20 @@ export default function DashboardScreen({
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [pendientes, setPendientes] = useState(null);
+  const [loadError, setLoadError] = useState(null);
+
+  // Periodos cerrados (para ofrecer «Reabrir periodo», igual que la web)
+  const [cierres, setCierres] = useState([]);
+  const [showReabrir, setShowReabrir] = useState(false);
+  const [reabrirPassword, setReabrirPassword] = useState("");
+  const [reabrirError, setReabrirError] = useState("");
+  const [reabriendo, setReabriendo] = useState(false);
 
   // Filtro por Meses
-  const [selectedMonth, setSelectedMonth] = useState(MONTH_OPTIONS[0]);
+  const [selectedMonth, setSelectedMonth] = useState(() => {
+    const hoy = new Date();
+    return opcionDeMes(hoy.getFullYear(), hoy.getMonth());
+  });
   const [showMonthModal, setShowMonthModal] = useState(false);
 
   // Planificador de Compras
@@ -152,6 +159,7 @@ export default function DashboardScreen({
   const loadData = async () => {
     try {
       setLoading(true);
+      setLoadError(null);
       let data = await fetchMovimientos();
 
       const created = await autoCheckRecurrentIncomes(data || []);
@@ -160,6 +168,12 @@ export default function DashboardScreen({
       }
 
       setMovimientos(data || []);
+
+      try {
+        setCierres((await fetchCierres()) || []);
+      } catch (_) {
+        setCierres([]);
+      }
 
       // Cargar cierres pendientes con fecha local YYYY-MM-DD
       const localDate = new Date().toISOString().slice(0, 10);
@@ -173,7 +187,7 @@ export default function DashboardScreen({
         );
       }
     } catch (err) {
-      console.error(err);
+      setLoadError(err.message || "No se pudieron cargar tus movimientos.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -372,14 +386,41 @@ export default function DashboardScreen({
 
   // Filtrado de movimientos por el mes seleccionado
   const activos = movimientos.filter((m) => m.estado === "activo");
-  const filteredActivos = activos.filter((m) => {
-    if (selectedMonth.month === -1) return true;
-    const date = new Date(m.fecha);
-    return (
-      date.getMonth() === selectedMonth.month &&
-      date.getFullYear() === selectedMonth.year
-    );
-  });
+  const filteredActivos = activos.filter((m) => enMes(m, selectedMonth));
+  // Meses reales: los que tienen movimientos y el mes actual
+  const monthOptions = opcionesDeMes(movimientos);
+
+  // Periodo del mes elegido (YYYY-MM) y si está cerrado: a mano, o solas por antigüedad (2 meses o más)
+  const periodoSel =
+    selectedMonth.month === -1
+      ? null
+      : `${selectedMonth.year}-${String(selectedMonth.month + 1).padStart(2, "0")}`;
+  const hoyD = new Date();
+  const esAutoCerrado =
+    periodoSel !== null &&
+    (hoyD.getFullYear() - selectedMonth.year) * 12 + (hoyD.getMonth() - selectedMonth.month) >= 2;
+  const esManualCerrado =
+    periodoSel !== null && cierres.some((c) => c.tipo === "mensual" && c.periodo === periodoSel);
+
+  const handleReabrir = async () => {
+    if (!reabrirPassword) {
+      setReabrirError("La contraseña es requerida");
+      return;
+    }
+    try {
+      setReabriendo(true);
+      setReabrirError("");
+      await reabrirCierre({ tipo: "mensual", periodo: periodoSel, password: reabrirPassword });
+      setShowReabrir(false);
+      setReabrirPassword("");
+      Alert.alert("Periodo reabierto", "Ya puedes registrar y modificar movimientos de este mes.");
+      loadData();
+    } catch (e) {
+      setReabrirError(e.message || "No se pudo reabrir el periodo");
+    } finally {
+      setReabriendo(false);
+    }
+  };
 
   const totalIngresos = filteredActivos
     .filter((m) => m.tipo === "ingreso")
@@ -546,6 +587,40 @@ export default function DashboardScreen({
             </Text>
           </TouchableOpacity>
         </View>
+
+        {loadError && (
+          <TouchableOpacity
+            onPress={loadData}
+            activeOpacity={0.8}
+            style={{ backgroundColor: "#FEE2E2", borderColor: "#EF4444", borderWidth: 1, borderRadius: 10, padding: 12, marginBottom: 12 }}
+          >
+            <Text style={{ color: "#991B1B", fontSize: 13, fontWeight: "600" }}>⚠️ {loadError}</Text>
+            <Text style={{ color: "#991B1B", fontSize: 13 }}>Toca para reintentar</Text>
+          </TouchableOpacity>
+        )}
+
+        {(esManualCerrado || esAutoCerrado) && (
+          <View style={{ backgroundColor: "#FFFBEB", borderColor: "#F59E0B", borderWidth: 1, borderRadius: 10, padding: 12, marginBottom: 12 }}>
+            <Text style={{ color: "#92400E", fontWeight: "bold", fontSize: 14 }}>🔒 Periodo cerrado: {selectedMonth.label}</Text>
+            <Text style={{ color: "#B45309", fontSize: 12, marginTop: 2 }}>
+              {esAutoCerrado && !esManualCerrado
+                ? "Este periodo se cierra solo por antigüedad (2 meses o más) y queda archivado."
+                : "Este periodo mensual está cerrado: no puedes añadir ni modificar movimientos."}
+            </Text>
+            {esManualCerrado && !esAutoCerrado && (
+              <TouchableOpacity
+                style={{ backgroundColor: "#D97706", borderRadius: 8, paddingVertical: 8, paddingHorizontal: 12, alignSelf: "flex-start", marginTop: 8 }}
+                onPress={() => {
+                  setReabrirPassword("");
+                  setReabrirError("");
+                  setShowReabrir(true);
+                }}
+              >
+                <Text style={{ color: "#FFFFFF", fontWeight: "bold", fontSize: 12 }}>🔓 Reabrir periodo</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+        )}
 
         {/* Banner Arqueo Diario Pendiente */}
         {pendientes &&
@@ -941,12 +1016,44 @@ export default function DashboardScreen({
         )}
       </ScrollView>
 
+      {/* Modal Reabrir periodo (pide la contraseña) */}
+      <Modal visible={showReabrir} transparent animationType="fade">
+        <View style={theme.modalOverlay}>
+          <View style={theme.modalContent}>
+            <Text style={theme.modalTitle}>🔓 Reabrir periodo {selectedMonth.label}</Text>
+            <Text style={{ color: "#9CA3AF", fontSize: 12, marginBottom: 8 }}>
+              Por seguridad, confirma tu contraseña. Se elimina el cierre de este mes.
+            </Text>
+            <TextInput
+              style={{ backgroundColor: "#F3F4F6", color: "#111827", borderRadius: 8, padding: 12, fontSize: 15, marginBottom: 8 }}
+              placeholder="Tu contraseña"
+              placeholderTextColor="#9CA3AF"
+              secureTextEntry
+              value={reabrirPassword}
+              onChangeText={setReabrirPassword}
+            />
+            {!!reabrirError && <Text style={{ color: "#EF4444", fontSize: 12, marginBottom: 8 }}>{reabrirError}</Text>}
+            <TouchableOpacity
+              style={{ backgroundColor: "#D97706", borderRadius: 8, padding: 12, alignItems: "center", marginBottom: 8 }}
+              onPress={handleReabrir}
+              disabled={reabriendo}
+            >
+              {reabriendo ? <ActivityIndicator color="#FFFFFF" /> : <Text style={{ color: "#FFFFFF", fontWeight: "bold" }}>Reabrir</Text>}
+            </TouchableOpacity>
+            <TouchableOpacity style={theme.modalCloseBtn} onPress={() => setShowReabrir(false)}>
+              <Text style={theme.modalCloseBtnText}>Cancelar</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
+
       {/* Modal Selector de Mes */}
       <Modal visible={showMonthModal} transparent animationType="fade">
         <View style={theme.modalOverlay}>
           <View style={theme.modalContent}>
             <Text style={theme.modalTitle}>📅 Seleccionar Mes</Text>
-            {MONTH_OPTIONS.map((opt) => (
+            <ScrollView style={{ maxHeight: 320 }}>
+            {monthOptions.map((opt) => (
               <TouchableOpacity
                 key={opt.label}
                 style={[
@@ -969,6 +1076,7 @@ export default function DashboardScreen({
                 </Text>
               </TouchableOpacity>
             ))}
+            </ScrollView>
             <TouchableOpacity
               style={theme.modalCloseBtn}
               onPress={() => setShowMonthModal(false)}

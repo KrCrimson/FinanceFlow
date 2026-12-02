@@ -40,6 +40,7 @@ export default function RemindersScreen({ user, isDarkMode, currency = "S/" }) {
   const [fechaVencimiento, setFechaVencimiento] = useState("");
   const [contacto, setContacto] = useState("");
   const [showForm, setShowForm] = useState(false);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     cargarDatos();
@@ -48,10 +49,12 @@ export default function RemindersScreen({ user, isDarkMode, currency = "S/" }) {
   const cargarDatos = async () => {
     try {
       setLoading(true);
+      setError(null);
       const data = await fetchRecordatorios();
-      setRecordatorios(data);
+      setRecordatorios(Array.isArray(data) ? data : []);
     } catch (err) {
-      Alert.alert("Error", "No se pudieron cargar los recordatorios.");
+      // Se muestra la causa real (sin conexión, sesión vencida, servidor) y se permite reintentar
+      setError(err.message || "No se pudieron cargar los recordatorios.");
     } finally {
       setLoading(false);
     }
@@ -171,6 +174,18 @@ export default function RemindersScreen({ user, isDarkMode, currency = "S/" }) {
           Controla tus deudas y cuentas por vencer desde el celular.
         </Text>
       </View>
+
+      {error && (
+        <TouchableOpacity
+          style={styles.errorBanner}
+          onPress={cargarDatos}
+          activeOpacity={0.8}
+        >
+          <Text style={styles.errorBannerText}>⚠️ No se pudieron cargar los recordatorios</Text>
+          <Text style={styles.errorBannerText}>{error}</Text>
+          <Text style={[styles.errorBannerText, { fontWeight: "bold", marginTop: 4 }]}>Toca para reintentar</Text>
+        </TouchableOpacity>
+      )}
 
       {/* Resumen Cards */}
       <View style={styles.summaryContainer}>
@@ -355,6 +370,16 @@ export default function RemindersScreen({ user, isDarkMode, currency = "S/" }) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  errorBanner: {
+    backgroundColor: "#FEE2E2",
+    borderColor: "#EF4444",
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 12,
+    marginHorizontal: 16,
+    marginBottom: 12,
+  },
+  errorBannerText: { color: "#991B1B", fontSize: 13 },
   header: { padding: 16, gap: 4 },
   title: { fontSize: 22, fontWeight: "900" },
   subtitle: { fontSize: 12 },
