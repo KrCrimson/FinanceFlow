@@ -1,0 +1,71 @@
+{
+  "rechazos": [
+    {
+      "caso": "monto negativo (-5)",
+      "estado_http": 400,
+      "respuesta": {
+        "error": "Datos de solicitud inválidos",
+        "detalles": [
+          {
+            "campo": "monto",
+            "mensaje": "El monto debe ser mayor a 0"
+          }
+        ]
+      }
+    },
+    {
+      "caso": "monto cero",
+      "estado_http": 400,
+      "respuesta": {
+        "error": "Datos de solicitud inválidos",
+        "detalles": [
+          {
+            "campo": "monto",
+            "mensaje": "El monto debe ser mayor a 0"
+          }
+        ]
+      }
+    },
+    {
+      "caso": "tipo inválido ('gasto')",
+      "estado_http": 400,
+      "respuesta": {
+        "error": "Datos de solicitud inválidos",
+        "detalles": [
+          {
+            "campo": "tipo",
+            "mensaje": "Invalid option: expected one of \"ingreso\"|\"egreso\""
+          }
+        ]
+      }
+    },
+    {
+      "caso": "sin nombre",
+      "estado_http": 400,
+      "respuesta": {
+        "error": "Datos de solicitud inválidos",
+        "detalles": [
+          {
+            "campo": "nombre",
+            "mensaje": "Invalid input: expected string, received undefined"
+          }
+        ]
+      }
+    },
+    {
+      "caso": "fecha futura",
+      "estado_http": 400,
+      "respuesta": {
+        "error": "No se pueden registrar movimientos en fechas futuras"
+      }
+    },
+    {
+      "caso": "sin sesión (sin token)",
+      "estado_http": 401,
+      "respuesta": {
+        "error": "Token no proporcionado"
+      }
+    }
+  ],
+  "movimientos_guardados_despues": 1
+}

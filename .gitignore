@@ -197,3 +197,6 @@ verificar-evidencias.js
 # Salidas de herramientas
 graphify-out/
 scratch/
+
+# Recortes de capturas que solo usa la presentación del curso
+documentacion/05-pruebas/evidencia_cap04/recortes/

@@ -25,7 +25,7 @@
 
 ## 1. 🔴 CRÍTICO — Secreto JWT con fallback hardcodeado
 
-**Ubicación:** [backend/middlewares/auth.js:3](backend/middlewares/auth.js#L3), [backend/controllers/usuarios.controller.js:5](backend/controllers/usuarios.controller.js#L5)
+**Ubicación:** [backend/middlewares/auth.js:3](../../backend/middlewares/auth.js#L3), [backend/controllers/usuarios.controller.js:5](../../backend/controllers/usuarios.controller.js#L5)
 
 **CVSS 3.1:** 9.8 — `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H`
 
@@ -54,7 +54,7 @@ No usar el mismo patrón en tests: generar el secreto de test vía `process.env.
 
 ## 2. 🔴 CRÍTICO — IDOR sin autenticación: fuga de datos de cualquier usuario por email
 
-**Ubicación:** [backend/routes/pagos.router.js:499-535](backend/routes/pagos.router.js#L499)
+**Ubicación:** [backend/routes/pagos.router.js:499-535](../../backend/routes/pagos.router.js#L499)
 
 **CVSS 3.1:** 7.5 — `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N`
 
@@ -66,7 +66,7 @@ router.get("/estado-plan/:email", async (req, res) => {
 });
 ```
 
-**Descripción:** `router.use("/pagos", require("./pagos.router"))` en [index.js:14](backend/routes/index.js#L14) se monta **sin** el middleware `auth`. Esta ruta permite a cualquier persona no autenticada, solo conociendo (o adivinando) el email de un usuario, consultar su estado premium, cuántos OCR ha usado ese mes y detalles de su pago pendiente (número de operación, método, fecha). Es enumeración + fuga de PII/datos financieros.
+**Descripción:** `router.use("/pagos", require("./pagos.router"))` en [index.js:14](../../backend/routes/index.js#L14) se monta **sin** el middleware `auth`. Esta ruta permite a cualquier persona no autenticada, solo conociendo (o adivinando) el email de un usuario, consultar su estado premium, cuántos OCR ha usado ese mes y detalles de su pago pendiente (número de operación, método, fecha). Es enumeración + fuga de PII/datos financieros.
 
 **Impacto:** Reconocimiento de cuentas, fuga de datos personales, permite a un atacante confirmar si un email está registrado y su estado de pago.
 
@@ -83,7 +83,7 @@ Requiere `auth` y usar `req.user.id` del token verificado, no un email libre en 
 
 ## 3. 🔴 CRÍTICO — Verificación de firma del webhook MercadoPago es "fail-open"
 
-**Ubicación:** [backend/routes/pagos.router.js:329-346](backend/routes/pagos.router.js#L329)
+**Ubicación:** [backend/routes/pagos.router.js:329-346](../../backend/routes/pagos.router.js#L329)
 
 **CVSS 3.1:** 8.1 — `AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N`
 
@@ -110,13 +110,13 @@ router.post("/webhook-mercadopago", async (req, res) => {
 ```
 Aplicar el mismo principio fail-closed a `webhook-flow` (actualmente **no verifica ninguna firma entrante**, ver nota abajo).
 
-> Nota adicional (no numerada aparte, mismo endpoint familiar): `webhook-flow` ([pagos.router.js:379](backend/routes/pagos.router.js#L379)) no valida ninguna firma de la petición entrante — confía en volver a consultar el estado a la API de Flow, lo cual mitiga parcialmente el riesgo, pero sigue sin autenticar el origen de la llamada al webhook. Aceptable solo si Flow no ofrece verificación de firma en el request entrante; confirmar en su documentación.
+> Nota adicional (no numerada aparte, mismo endpoint familiar): `webhook-flow` ([pagos.router.js:379](../../backend/routes/pagos.router.js#L379)) no valida ninguna firma de la petición entrante — confía en volver a consultar el estado a la API de Flow, lo cual mitiga parcialmente el riesgo, pero sigue sin autenticar el origen de la llamada al webhook. Aceptable solo si Flow no ofrece verificación de firma en el request entrante; confirmar en su documentación.
 
 ---
 
 ## 4. 🟠 ALTO — Endpoints "solo desarrollo" sin autenticación y con fallback peligroso
 
-**Ubicación:** [backend/routes/pagos.router.js:91-141](backend/routes/pagos.router.js#L91) (`/checkout-directo`), [backend/routes/pagos.router.js:458-496](backend/routes/pagos.router.js#L458) (`/toggle-dev-plan`)
+**Ubicación:** [backend/routes/pagos.router.js:91-141](../../backend/routes/pagos.router.js#L91) (`/checkout-directo`), [backend/routes/pagos.router.js:458-496](../../backend/routes/pagos.router.js#L458) (`/toggle-dev-plan`)
 
 **CVSS 3.1:** 8.6 — `AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N` (condicionado a `NODE_ENV !== 'production'`)
 
@@ -152,7 +152,7 @@ if (process.env.NODE_ENV === 'development') {
 
 ## 5. 🟠 ALTO — Datos sensibles logueados en texto plano
 
-**Ubicación:** [backend/app.js:45-48](backend/app.js#L45)
+**Ubicación:** [backend/app.js:45-48](../../backend/app.js#L45)
 
 **CVSS 3.1:** 7.5 — `AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N`
 
@@ -183,7 +183,7 @@ Idealmente, eliminar este logging manual y usar `morgan` en modo `combined` sin 
 
 ## 6. 🟡 MEDIO — CORS confía en cualquier subdominio público de Vercel/GitHub Pages
 
-**Ubicación:** [backend/app.js:29-37](backend/app.js#L29)
+**Ubicación:** [backend/app.js:29-37](../../backend/app.js#L29)
 
 **CVSS 3.1:** 6.5 — `AV:N/AC:L/PR:N/UI:R/S:U/C:L/I:L/A:N`
 
@@ -206,7 +206,7 @@ con `credentials: true` en el mismo `corsOptions`.
 
 ## 7. 🟡 MEDIO — `express-rate-limit` sin `trust proxy` configurado
 
-**Ubicación:** [backend/app.js](backend/app.js) (ausente), usado por [backend/middlewares/rateLimit.js](backend/middlewares/rateLimit.js)
+**Ubicación:** [backend/app.js](../../backend/app.js) (ausente), usado por [backend/middlewares/rateLimit.js](../../backend/middlewares/rateLimit.js)
 
 **CVSS 3.1:** 5.3 — `AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L`
 
@@ -225,7 +225,7 @@ Verificar el número exacto de hops según el proveedor de hosting.
 
 ## 8. 🟡 MEDIO — Endpoint de diagnóstico de email sin autenticación ni guard de entorno
 
-**Ubicación:** [backend/routes/usuarios.js:25-36](backend/routes/usuarios.js#L25)
+**Ubicación:** [backend/routes/usuarios.js:25-36](../../backend/routes/usuarios.js#L25)
 
 **CVSS 3.1:** 5.3 — `AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N`
 
@@ -251,7 +251,7 @@ O, más simple: eliminar la ruta y mover esta verificación a un script de arran
 
 ## 9. 🟡 MEDIO — Condición de carrera en el límite de escaneos OCR
 
-**Ubicación:** [backend/controllers/movimientos.controller.js:50-94](backend/controllers/movimientos.controller.js#L50)
+**Ubicación:** [backend/controllers/movimientos.controller.js:50-94](../../backend/controllers/movimientos.controller.js#L50)
 
 **CVSS 3.1:** 4.3 — `AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:L`
 
@@ -300,7 +300,7 @@ Es un cambio breaking (`nodemailer@9.0.5`) — tras actualizar, revisar manualme
 
 ## 12. 🟢 BAJO (higiene) — Lista de administradores hardcodeada, incluye cuenta demo
 
-**Ubicación:** [backend/middlewares/isAdmin.js:20-23](backend/middlewares/isAdmin.js#L20)
+**Ubicación:** [backend/middlewares/isAdmin.js:20-23](../../backend/middlewares/isAdmin.js#L20)
 
 **Descripción:** `ADMIN_EMAILS` incluye `'usuario@financeflow.com'` — el mismo email usado como "usuario por defecto" en los fallbacks de `pagos.router.js` (`checkout-directo`, `toggle-dev-plan`). Si esa cuenta demo existe en la base de producción, tiene privilegios de administrador por defecto. Además, otorgar/revocar admin requiere un despliegue de código en vez de un cambio de dato.
 

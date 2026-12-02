@@ -3,14 +3,14 @@
 <div align="center">
 
 ![FinanceFlow Banner](https://img.shields.io/badge/FinanceFlow-Enterprise%20v2.0-0A2540?style=for-the-badge&logo=cashapp&logoColor=00D4B2)
-[![Security Audited](https://img.shields.io/badge/Security-100%25%20Audited%20%26%20Certified-brightgreen?style=for-the-badge&logo=shield)](AUDITORIA_SEGURIDAD.md)
-[![Tests Passing](https://img.shields.io/badge/Tests-12%2F12%20Suites%20Passing-success?style=for-the-badge&logo=jest)](tests_README.md)
+[![Security Audited](https://img.shields.io/badge/Security-100%25%20Audited%20%26%20Certified-brightgreen?style=for-the-badge&logo=shield)](documentacion/04-seguridad-y-legal/AUDITORIA_SEGURIDAD.md)
+[![Tests Passing](https://img.shields.io/badge/Tests-12%2F12%20Suites%20Passing-success?style=for-the-badge&logo=jest)](documentacion/05-pruebas/tests_README.md)
 [![Observability](https://img.shields.io/badge/Observability-Sentry%20Live-6C5FC7?style=for-the-badge&logo=sentry)](https://sentry.io)
 [![Stack](https://img.shields.io/badge/Stack-React%2018%20%7C%20Node.js%20%7C%20MongoDB-blue?style=for-the-badge)](package.json)
 
 **La solución definitiva para el control de finanzas personales y empresariales, potenciada con Visión Artificial por IA, pasarelas de pago internacionales y seguridad de nivel bancario.**
 
-[Explorar Módulos](#-módulos-y-características-del-producto) • [Arquitectura](#-arquitectura-tecnológica) • [Instalación Local](#-guía-de-instalación-y-ejecución-local) • [Manual de Despliegue](MANUAL_DESPLIEGUE.md) • [Seguridad](#-estándares-de-seguridad-y-auditoría)
+[Explorar Módulos](#-módulos-y-características-del-producto) • [Arquitectura](#-arquitectura-tecnológica) • [Instalación Local](#-guía-de-instalación-y-ejecución-local) • [Manual de Despliegue](documentacion/03-despliegue-y-operacion/MANUAL_DESPLIEGUE.md) • [Seguridad](#-estándares-de-seguridad-y-auditoría)
 
 </div>
 
@@ -199,7 +199,15 @@ El sistema fue sometido a una auditoría estricta de código y arquitectura (*So
 | **Protección DDoS / Brute Force** | `express-rate-limit` con configuración segura `trust proxy`. |
 | **Privacidad de Datos** | Middleware de logging con redacción automática `[REDACTED]` de contraseñas y tokens. |
 
-*Para revisar el informe técnico detallado de la auditoría, consulta [AUDITORIA_SEGURIDAD.md](AUDITORIA_SEGURIDAD.md).*
+*Para revisar el informe técnico detallado de la auditoría, consulta [AUDITORIA_SEGURIDAD.md](documentacion/04-seguridad-y-legal/AUDITORIA_SEGURIDAD.md).*
+
+---
+
+## 📚 Documentación
+
+Cada módulo tiene un README corto: [`backend/`](backend/README.md) · [`frontend/`](frontend/README.md) · [`mobile/`](mobile/README.md) · [`sdk/`](sdk/README.md) · [`admin-dashboard/`](admin-dashboard/README.md) · [`scripts/`](scripts/README.md).
+
+El detalle completo está en [`documentacion/`](documentacion/README.md), ordenado en capas: producto · arquitectura · despliegue y operación · seguridad y legal · pruebas · negocio · gestión.
 
 ---
 

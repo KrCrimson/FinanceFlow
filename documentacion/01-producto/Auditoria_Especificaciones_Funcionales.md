@@ -59,7 +59,7 @@ Es decir: la Factibilidad no genera un diagrama UML por caso de uso como los dem
 | Diseño | Diagramas UML, Diseño de Interfaces, Modelo de Base de Datos, Arquitectura del Software, Prototipos UI/UX |
 | Implementación | Desarrollo del Código, Desarrollo de la UI, Implementación de la BD, Integración de Módulos, Manual de Usuario |
 
-Y por cada Caso de Uso, los componentes que exige la plantilla (`Trazabilidad Implementación.xlsx`) son 5 diagramas espejados en Análisis y Diseño (Paquete, Caso de Uso, Secuencia, Clases, Proceso) más los objetos de programación reales en Implementación. El detalle completo, aplicado a 4 casos de uso de FinanceFlow, está en [Trazabilidad_Implementacion_FinanceFlow.xlsx](Trazabilidad_Implementacion_FinanceFlow.xlsx).
+Y por cada Caso de Uso, los componentes que exige la plantilla (`Trazabilidad Implementación.xlsx`) son 5 diagramas espejados en Análisis y Diseño (Paquete, Caso de Uso, Secuencia, Clases, Proceso) más los objetos de programación reales en Implementación. El detalle completo, aplicado a 4 casos de uso de FinanceFlow, está en [Trazabilidad_Implementacion_FinanceFlow.xlsx](../07-gestion/Trazabilidad_Implementacion_FinanceFlow.xlsx).
 
 ## 3. Revisar el aula (Excel guía)
 

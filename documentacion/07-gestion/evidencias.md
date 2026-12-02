@@ -58,7 +58,7 @@ Estado: ✅ coincide y se comprobó · ⚠️ coincide parcialmente (corregir te
 ### Otros datos inconsistentes entre documentos
 
 - **Código de Sebastian Arce:** aparece como `2019062786` (Informe QA, Guía), `2019062986` (Plan, Guion) y `2019062886` (Config de Ambientes). Unifica en todos.
-- **Matriz de trazabilidad (`documentacion/anexos/matriz_de_trazabilidad.md`):** todos los enlaces apuntan a `file:///c:/Users/windows11/…/Sistema de balance/…`. Ya no funcionan; cámbialos por rutas relativas (`../../frontend/src/pages/…`).
+- **Matriz de trazabilidad (`documentacion/07-gestion/matriz_de_trazabilidad.md`):** todos los enlaces apuntan a rutas absolutas de otra computadora. Ya no funcionan; cámbialos por rutas relativas (`../../frontend/src/pages/…`).
 - **Versión:** Config de Ambientes dice v1.4.0; Plan de Despliegue y Guion dicen v1.3.0.
 
 ## 3. Qué corregir antes de exponer (en orden de impacto)

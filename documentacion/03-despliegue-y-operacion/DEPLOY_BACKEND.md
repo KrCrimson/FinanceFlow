@@ -1,7 +1,7 @@
 # Sistema de Balance - Backend
 
 > [!NOTE]
-> Para una guía exhaustiva paso a paso desde cero (configuración de MongoDB Atlas, arquitectura y diccionario de documentos, catálogo de variables de entorno y troubleshooting), consulte el [MANUAL_DESPLIEGUE.md](file:///c:/Users/HP/Documents/GitHub/FinanceFlow/MANUAL_DESPLIEGUE.md).
+> Para una guía exhaustiva paso a paso desde cero (configuración de MongoDB Atlas, arquitectura y diccionario de documentos, catálogo de variables de entorno y troubleshooting), consulte el [MANUAL_DESPLIEGUE.md](MANUAL_DESPLIEGUE.md).
 
 ## Despliegue Rápido en Render
 

@@ -10,7 +10,7 @@ El sistema define dos colecciones principales estructuradas a través de esquema
 
 ### 1.1 Colección: `usuarios`
 Almacena la información de registro, credenciales y estados de recuperación de contraseñas de los usuarios de la plataforma.
-- Definido en el archivo [usuario.model.js](file:///c:/Users/windows11/Documents/GitHub/Sistema%20de%20balance/backend/database/usuario.model.js).
+- Definido en el archivo [usuario.model.js](../../backend/database/usuario.model.js).
 
 | Campo Mongoose | Tipo en MongoDB | Descripción | Restricciones / Reglas de Negocio |
 |---|---|---|---|
@@ -27,7 +27,7 @@ Almacena la información de registro, credenciales y estados de recuperación de
 
 ### 1.2 Colección: `movimientos`
 Almacena el historial transaccional de ingresos y egresos registrados manualmente o mediante extracción OCR.
-- Definido en el archivo [movimiento.model.js](file:///c:/Users/windows11/Documents/GitHub/Sistema%20de%20balance/backend/database/movimiento.model.js).
+- Definido en el archivo [movimiento.model.js](../../backend/database/movimiento.model.js).
 
 | Campo Mongoose | Tipo en MongoDB | Descripción | Restricciones / Reglas de Negocio |
 |---|---|---|---|

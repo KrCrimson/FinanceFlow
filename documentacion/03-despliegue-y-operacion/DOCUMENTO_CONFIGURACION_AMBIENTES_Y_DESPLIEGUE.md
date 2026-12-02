@@ -718,7 +718,7 @@ flowchart TD
 ```
 
 ### 2. Implementación Técnica en GitHub Actions
-El pipeline integral de FinanceFlow reside en el archivo de automatización [deploy-pipeline.yml](file:///c:/Users/HP/Documents/GitHub/FinanceFlow/.github/workflows/deploy-pipeline.yml). El pipeline define trabajos concurrentes para auditoría de seguridad, ejecución de suites de pruebas con reporte de cobertura, compuerta de calidad SonarQube y despliegue condicional según el entorno de destino.
+El pipeline integral de FinanceFlow reside en el archivo de automatización [deploy-pipeline.yml](../../.github/workflows/deploy-pipeline.yml). El pipeline define trabajos concurrentes para auditoría de seguridad, ejecución de suites de pruebas con reporte de cobertura, compuerta de calidad SonarQube y despliegue condicional según el entorno de destino.
 
 ---
 

@@ -8,7 +8,7 @@ Este documento define las directrices, convenciones y buenas prácticas de codif
 
 ### 1.1 Convenciones de Nombres
 - **Archivos y Carpetas:**
-  - Componentes e Interfaces React: Usar `PascalCase` (ej. [LoginPage.jsx](file:///c:/Users/windows11/Documents/GitHub/Sistema%20de%20balance/frontend/src/pages/LoginPage.jsx), [PlanificadorCompras.jsx](file:///c:/Users/windows11/Documents/GitHub/Sistema%20de%20balance/frontend/src/components/PlanificadorCompras.jsx)).
+  - Componentes e Interfaces React: Usar `PascalCase` (ej. [LoginPage.jsx](../../frontend/src/pages/LoginPage.jsx), [PlanificadorCompras.jsx](../../frontend/src/components/PlanificadorCompras.jsx)).
   - Código general Javascript/Python: Usar `camelCase` o `snake_case` de forma consistente con su respectivo entorno de ejecución (ej. `movimientosService.js` en React, `train_model.py` en Python).
 - **Variables y Funciones:**
   - Frontend y Backend (JS): Usar `camelCase` (ej. `const totalBalance = 0;`, `function handleInhabilitar() {}`).
@@ -30,11 +30,11 @@ El backend sigue el patrón de **Arquitectura de Tres Capas (MVC)**:
 - **Rutas:** Mapean endpoints HTTP y delegan la ejecución. Deben importar middlewares de validación tipada y validación de tokens JWT.
 - **Controladores:** Capturan peticiones, validan estructuras de datos con Zod DTO y llaman a los servicios correspondientes.
 - **Servicios:** Contienen la lógica pura de negocio y se comunican con MongoDB Atlas mediante modelos de Mongoose.
-- **Middlewares Centralizados:** Las peticiones deben usar [errorHandler.js](file:///c:/Users/windows11/Documents/GitHub/Sistema%20de%20balance/backend/middlewares/errorHandler.js) para capturar excepciones de forma genérica, evitando estructuras `try-catch` anidadas en controladores.
+- **Middlewares Centralizados:** Las peticiones deben usar [errorHandler.js](../../backend/middlewares/errorHandler.js) para capturar excepciones de forma genérica, evitando estructuras `try-catch` anidadas en controladores.
 
 ### 2.2 Frontend Client (React)
 - **Desacoplamiento Visual:** Las páginas solo orquestan el renderizado y cargan datos. Los componentes se enfocan en ser presentacionales y reactivos.
-- **Hooks Personalizados:** Toda la lógica de fetching, consumo de servicios y agregación de balances mensuales debe encapsularse en hooks independientes (ej. [useAnalisisGastos.js](file:///c:/Users/windows11/Documents/GitHub/Sistema%20de%20balance/frontend/src/hooks/useAnalisisGastos.js)), aislando la UI del canal de comunicación HTTP.
+- **Hooks Personalizados:** Toda la lógica de fetching, consumo de servicios y agregación de balances mensuales debe encapsularse en hooks independientes (ej. [useAnalisisGastos.js](../../frontend/src/hooks/useAnalisisGastos.js)), aislando la UI del canal de comunicación HTTP.
 - **Formularios:** Implementar validación en tiempo de entrada usando esquemas de Zod acoplados a `React Hook Form` en el cliente.
 
 ### 2.3 ML Backend (Python / FastAPI)

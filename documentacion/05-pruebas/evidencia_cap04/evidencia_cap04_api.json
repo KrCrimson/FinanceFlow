@@ -1,0 +1,16 @@
+[
+  {
+    "_id": "6b0a5682ec6016985b3f57e9",
+    "tipo": "egreso",
+    "nombre": "Almuerzo en el centro",
+    "monto": 25.5,
+    "categoria": "Comida",
+    "userId": "6b0a567aec6016985b3f57e8",
+    "fecha": "2026-11-27T12:00:00.000Z",
+    "estado": "activo",
+    "esRecurrente": false,
+    "creadoEn": "2026-11-28T04:20:18.992Z",
+    "actualizadoEn": "2026-11-28T04:20:18.993Z",
+    "__v": 0
+  }
+]
