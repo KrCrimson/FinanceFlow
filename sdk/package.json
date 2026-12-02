@@ -1,46 +1,17 @@
 {
-  "name": "@sistema-balance/sdk",
-  "version": "1.0.0",
-  "description": "SDK wrapper para Sistema de Balance - Simplifica el consumo de la API",
-  "main": "src/index.js",
+  "name": "@financeflow/sdk",
+  "version": "2.0.0",
+  "description": "Cliente único de la API de FinanceFlow (web y móvil): fetch, sin dependencias",
+  "main": "src/client.js",
   "scripts": {
-    "build": "node scripts/build.js",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "dev": "node --watch src/index.js",
-    "lint": "eslint src/",
-    "docs": "jsdoc src/ -d docs/"
+    "test": "jest"
   },
-  "keywords": [
-    "finance",
-    "api-wrapper",
-    "sdk",
-    "balance",
-    "movimientos"
-  ],
-  "author": "Sistema de Balance Team",
   "license": "MIT",
-  "dependencies": {
-    "axios": "^1.6.0"
-  },
   "devDependencies": {
-    "@babel/core": "^7.29.7",
-    "@babel/preset-env": "^7.29.7",
-    "babel-jest": "^29.7.0",
-    "eslint": "^8.0.0",
-    "jest": "^29.7.0",
-    "jsdoc": "^4.0.0"
-  },
-  "exports": {
-    ".": "./src/index.js",
-    "./auth": "./src/modules/auth.js",
-    "./movimientos": "./src/modules/movimientos.js",
-    "./usuarios": "./src/modules/usuarios.js",
-    "./reportes": "./src/modules/reportes.js"
+    "jest": "^29.7.0"
   },
   "files": [
     "src/",
-    "README.md",
-    "LICENSE"
+    "README.md"
   ]
 }
