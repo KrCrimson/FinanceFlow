@@ -33,6 +33,7 @@ import {
   createMovimiento,
   fetchMovimientos,
   analyzeReceiptWithOCR,
+  acceptOcrConsent,
 } from "../services/api";
 import { getMobileCurrencySymbol } from "../utils/currency";
 
@@ -194,13 +195,59 @@ export default function NewMovementScreen({
         return;
       }
 
-      const asset = pickerResult.assets[0];
-      setAnalyzingOcr(true);
+      await analyzeAsset(pickerResult.assets[0]);
+    } catch (err) {
+      Alert.alert("Error OCR", err.message || "Error al analizar la imagen.");
+    }
+  };
 
-      const res = await analyzeReceiptWithOCR(
-        asset.base64,
-        asset.mimeType || "image/jpeg",
+  // Pide el consentimiento (Ley 29733) y devuelve true si el usuario acepta y queda registrado
+  const askOcrConsent = () =>
+    new Promise((resolve) => {
+      Alert.alert(
+        "Antes de leer el comprobante",
+        "Para leer el comprobante, la imagen se envía a Google (Estados Unidos), que la procesa para extraer el monto y los datos. Más información en la Política de Privacidad.",
+        [
+          { text: "Cancelar", style: "cancel", onPress: () => resolve(false) },
+          {
+            text: "Acepto y continúo",
+            onPress: async () => {
+              try {
+                await acceptOcrConsent();
+                resolve(true);
+              } catch (err) {
+                Alert.alert(
+                  "Error",
+                  err.message || "No se pudo registrar tu aceptación.",
+                );
+                resolve(false);
+              }
+            },
+          },
+        ],
+        { cancelable: true, onDismiss: () => resolve(false) },
       );
+    });
+
+  const analyzeAsset = async (asset) => {
+    setAnalyzingOcr(true);
+    try {
+      let res;
+      try {
+        res = await analyzeReceiptWithOCR(
+          asset.base64,
+          asset.mimeType || "image/jpeg",
+        );
+      } catch (err) {
+        if (!err.data?.requiereConsentimientoOcr) throw err;
+        setAnalyzingOcr(false);
+        if (!(await askOcrConsent())) return;
+        setAnalyzingOcr(true);
+        res = await analyzeReceiptWithOCR(
+          asset.base64,
+          asset.mimeType || "image/jpeg",
+        );
+      }
 
       if (res.success && res.data) {
         const data = res.data;
