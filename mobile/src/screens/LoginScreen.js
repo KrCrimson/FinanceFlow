@@ -13,12 +13,37 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View, TextInput, TouchableOpacity, ActivityIndicator, Alert, ScrollView, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { loginUser } from '../services/api';
+import { loginUser, loginMfa } from '../services/api';
 
 export default function LoginScreen({ onLoginSuccess, onNavigateToRegister, onNavigateToForgot }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  // Paso 2 (verificación en dos pasos): el servidor entrega un token temporal y pide el código
+  const [mfaToken, setMfaToken] = useState(null);
+  const [codigo, setCodigo] = useState('');
+
+  const entrar = (data) => {
+    // El backend responde `usuario` (no `user`)
+    const usuario = data.usuario || {};
+    Alert.alert('¡Bienvenido!', `Hola de nuevo, ${usuario.nombre || 'usuario'}.`);
+    onLoginSuccess(usuario);
+  };
+
+  const handleMfa = async () => {
+    if (!codigo.trim()) {
+      Alert.alert('Código requerido', 'Ingresa el código de tu app autenticadora o un código de recuperación.');
+      return;
+    }
+    try {
+      setLoading(true);
+      entrar(await loginMfa(mfaToken, codigo.trim()));
+    } catch (err) {
+      Alert.alert('Código incorrecto', err.message || 'No se pudo verificar el código.');
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleLogin = async () => {
     if (!email.trim() || !password.trim()) {
@@ -29,8 +54,12 @@ export default function LoginScreen({ onLoginSuccess, onNavigateToRegister, onNa
     try {
       setLoading(true);
       const data = await loginUser(email.trim(), password);
-      Alert.alert('¡Bienvenido!', `Hola de nuevo, ${data.user?.nombre || 'usuario'}.`);
-      onLoginSuccess(data.user);
+      if (data.mfaRequerido) {
+        setMfaToken(data.mfaToken);
+        setCodigo('');
+        return;
+      }
+      entrar(data);
     } catch (err) {
       Alert.alert('Error de Acceso', err.message || 'Credenciales incorrectas o problema de servidor.');
     } finally {
@@ -47,6 +76,31 @@ export default function LoginScreen({ onLoginSuccess, onNavigateToRegister, onNa
           <Text style={styles.subtitle}>Inicia sesión para ver tu balance</Text>
         </View>
 
+        {mfaToken ? (
+          <View style={styles.card}>
+            <Text style={styles.label}>Verificación en dos pasos</Text>
+            <Text style={styles.subtitle}>
+              Escribe el código de 6 dígitos de tu app autenticadora (o un código de recuperación).
+            </Text>
+            <TextInput
+              style={[styles.input, { marginTop: 12, textAlign: 'center', letterSpacing: 4 }]}
+              placeholder="000000"
+              placeholderTextColor="#9CA3AF"
+              keyboardType="number-pad"
+              autoCapitalize="none"
+              maxLength={20}
+              value={codigo}
+              onChangeText={setCodigo}
+              onSubmitEditing={handleMfa}
+            />
+            <TouchableOpacity style={styles.submitBtn} onPress={handleMfa} disabled={loading}>
+              {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitBtnText}>Verificar</Text>}
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.forgotBtn} onPress={() => { setMfaToken(null); setCodigo(''); }}>
+              <Text style={styles.forgotText}>Volver</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
         <View style={styles.card}>
           <Text style={styles.label}>Correo Electrónico</Text>
           <TextInput
@@ -77,6 +131,7 @@ export default function LoginScreen({ onLoginSuccess, onNavigateToRegister, onNa
             {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitBtnText}>Iniciar Sesión</Text>}
           </TouchableOpacity>
         </View>
+        )}
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>¿No tienes una cuenta?</Text>

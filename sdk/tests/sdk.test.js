@@ -91,3 +91,24 @@ describe("createClient", () => {
     expect(JSON.parse(call(fetch).body).aceptaPolitica).toBe(false);
   });
 });
+
+describe("verificación en dos pasos (MFA)", () => {
+  it("login con MFA activa no abre sesión: no hay token hasta completar el paso 2", async () => {
+    const { fetch, api } = mk(resp({ mfaRequerido: true, mfaToken: "temporal" }));
+    const r = await api.auth.login("a@b.c", "pw");
+    expect(r.mfaRequerido).toBe(true);
+    expect(api.getToken()).toBeNull();
+    fetch.mockResolvedValueOnce(resp({ token: "sesion", usuario: { nombre: "Ana" } }));
+    await api.auth.loginMfa({ mfaToken: "temporal", codigo: "123456" });
+    expect(api.getToken()).toBe("sesion");
+    expect(call(fetch, 1).url).toBe("http://x/api/usuarios/login/mfa");
+    expect(JSON.parse(call(fetch, 1).body)).toEqual({ mfaToken: "temporal", codigo: "123456" });
+  });
+
+  it("un 401 por credenciales incorrectas también avisa a onUnauthorized (la app lo filtra si no hay sesión)", async () => {
+    const onUnauthorized = jest.fn();
+    const { api } = mk(resp({ message: "Usuario o contraseña incorrectos" }, 401), { onUnauthorized });
+    await expect(api.auth.login("a@b.c", "mal")).rejects.toMatchObject({ status: 401, message: "Usuario o contraseña incorrectos" });
+    expect(onUnauthorized).toHaveBeenCalled(); // el SDK avisa siempre; la app decide (ver mobile/src/services/api.js)
+  });
+});

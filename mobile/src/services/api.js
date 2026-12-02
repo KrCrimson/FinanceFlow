@@ -24,7 +24,20 @@
 import { createClient } from "@financeflow/sdk";
 import { API_URL } from "../config/env";
 
-const api = createClient({ baseURL: API_URL });
+// Si la sesión caduca (401 con una sesión abierta), la app vuelve al inicio de sesión.
+let onUnauthorizedHandler = null;
+export const setUnauthorizedHandler = (fn) => {
+  onUnauthorizedHandler = fn;
+};
+
+// Render (plan gratuito) puede tardar en "despertar": 30 s de margen.
+const api = createClient({
+  baseURL: API_URL,
+  timeout: 30000,
+  onUnauthorized: () => {
+    if (api.getToken() && onUnauthorizedHandler) onUnauthorizedHandler();
+  },
+});
 
 export const setAuthToken = (token) => api.setToken(token);
 export const getAuthToken = () => api.getToken();
@@ -36,6 +49,14 @@ export const registerUser = (nombre, email, password, aceptaPolitica = false) =>
   api.auth.register({ nombre, email, password, aceptaPolitica });
 
 export const forgotPassword = (email) => api.auth.forgotPassword(email);
+
+// Con la verificación en dos pasos activa, el login responde { mfaRequerido, mfaToken } y falta el paso 2.
+export const loginMfa = (mfaToken, codigo) => api.auth.loginMfa({ mfaToken, codigo });
+export const fetchMe = () => api.auth.me();
+export const updateProfile = (datos) => api.auth.updateProfile(datos);
+export const mfaConfigurar = () => api.auth.mfa.configurar();
+export const mfaActivar = (codigo) => api.auth.mfa.activar(codigo);
+export const mfaDesactivar = (password, codigo) => api.auth.mfa.desactivar({ password, codigo });
 
 // Movimientos
 export const fetchMovimientos = () => api.movimientos.list();
@@ -57,6 +78,9 @@ export const fetchCierresPendientes = async (localDate) => {
   }
 };
 export const crearCierre = (data) => api.cierres.create(data);
+export const fetchCierres = () => api.cierres.list();
+export const reabrirCierre = (data) => api.cierres.reabrir(data);
+export const fetchEstadoPlan = () => api.pagos.estadoPlan();
 export const fetchResumenPeriodo = (tipo, periodo) => api.cierres.resumen(tipo, periodo);
 
 // Pagos y suscripción Pro

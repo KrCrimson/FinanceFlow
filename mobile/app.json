@@ -17,6 +17,11 @@
         "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#064E3B"
       }
+    },
+    "splash": {
+      "image": "./assets/logo.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F0FDF4"
     }
   }
 }

@@ -25,18 +25,14 @@ import {
   Alert,
   Platform,
   StatusBar,
+  Share,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { fetchMovimientos } from "../services/api";
+import { fetchMovimientos, fetchEstadoPlan } from "../services/api";
+import { movimientosACSV } from "../utils/exportCsv";
 import { getMobileCurrencySymbol } from "../utils/currency";
+import { opcionesDeMes, enMes, tendenciaMensual, TODOS_LOS_MESES } from "../utils/months";
 
-const MONTH_FILTERS = [
-  "Todos los meses",
-  "Julio 2026",
-  "Junio 2026",
-  "Mayo 2026",
-  "Abril 2026",
-];
 
 const CATEGORY_COLORS = [
   "#3B82F6", // Azul
@@ -54,9 +50,10 @@ export default function ReportsScreen({ isDarkMode, currency }) {
   const [movimientos, setMovimientos] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState(null);
 
   // Filtros de la pestaña Movimientos
-  const [selectedMonth, setSelectedMonth] = useState("Todos los meses");
+  const [selectedMonth, setSelectedMonth] = useState(TODOS_LOS_MESES);
   const [selectedCategory, setSelectedCategory] = useState(
     "Todas las categorías",
   );
@@ -66,10 +63,11 @@ export default function ReportsScreen({ isDarkMode, currency }) {
   const loadData = async () => {
     try {
       setLoading(true);
+      setError(null);
       const data = await fetchMovimientos();
       setMovimientos(data || []);
     } catch (err) {
-      console.error(err);
+      setError(err.message || "No se pudieron cargar los movimientos.");
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -122,23 +120,42 @@ export default function ReportsScreen({ isDarkMode, currency }) {
     const matchCategory =
       selectedCategory === "Todas las categorías" ||
       m.categoria === selectedCategory;
-    return matchCategory;
+    return matchCategory && enMes(m, selectedMonth);
   });
 
+  // Exportar a Excel (CSV): función Pro, igual que en la web
+  const exportarCSV = async () => {
+    let plan = null;
+    try {
+      plan = await fetchEstadoPlan();
+    } catch (_) {}
+    if (!plan?.esPremium) {
+      Alert.alert("🔒 Función Pro", "Exportar tus movimientos a Excel es parte de FinanceFlow Pro. Puedes activarlo desde la pestaña Perfil.");
+      return;
+    }
+    if (filteredMovimientos.length === 0) {
+      Alert.alert("Sin datos", "No hay movimientos para exportar con los filtros actuales.");
+      return;
+    }
+    try {
+      await Share.share({ title: "reporte-financeflow.csv", message: movimientosACSV(filteredMovimientos) });
+    } catch (err) {
+      Alert.alert("Error", "No se pudo compartir el reporte.");
+    }
+  };
+
   const clearFilters = () => {
-    setSelectedMonth("Todos los meses");
+    setSelectedMonth(TODOS_LOS_MESES);
     setSelectedCategory("Todas las categorías");
   };
 
-  // Datos simulados de tendencia de 6 meses
-  const trendMonths = [
-    { label: "Feb 26", egreso: 0, ingreso: 0 },
-    { label: "Mar 26", egreso: 0, ingreso: 0 },
-    { label: "Abr 26", egreso: 120, ingreso: 0 },
-    { label: "May 26", egreso: 1800, ingreso: 3000 },
-    { label: "Jun 26", egreso: 950, ingreso: 3000 },
-    { label: "Jul 26", egreso: 107.5, ingreso: 1560 },
-  ];
+  // Tendencia de los últimos 6 meses calculada con los movimientos reales
+  const trendMonths = tendenciaMensual(movimientos, 6);
+  const maxEgreso = Math.max(...trendMonths.map((t) => t.egreso), 0);
+  const maxIngreso = Math.max(...trendMonths.map((t) => t.ingreso), 0);
+  const simbolo = currency || getMobileCurrencySymbol();
+  const porcentajeBarra = (valor, max) => (valor > 0 && max > 0 ? Math.max(4, (valor / max) * 100) : 0);
+  const monthOptions = opcionesDeMes(movimientos);
 
   return (
     <View style={theme.container}>
@@ -213,6 +230,13 @@ export default function ReportsScreen({ isDarkMode, currency }) {
         }
         showsVerticalScrollIndicator={false}
       >
+        {error && (
+          <TouchableOpacity style={theme.errorBanner} onPress={loadData} activeOpacity={0.8}>
+            <Text style={theme.errorBannerText}>⚠️ {error}</Text>
+            <Text style={theme.errorBannerText}>Toca para reintentar</Text>
+          </TouchableOpacity>
+        )}
+
         {/* PESTAÑA 1: RESUMEN GENERAL (Idéntica a la Captura 1) */}
         {activeTab === "resumen" && (
           <View>
@@ -443,13 +467,10 @@ export default function ReportsScreen({ isDarkMode, currency }) {
               </Text>
               <View style={theme.monthChartContainer}>
                 {trendMonths.map((m) => {
-                  const barPercent = Math.min(
-                    100,
-                    Math.max(10, (m.egreso / 1800) * 100),
-                  );
+                  const barPercent = porcentajeBarra(m.egreso, maxEgreso);
                   return (
                     <View key={m.label} style={theme.monthBarGroup}>
-                      <Text style={theme.monthBarVal}>S/ {m.egreso}</Text>
+                      <Text style={theme.monthBarVal}>{simbolo} {m.egreso.toFixed(0)}</Text>
                       <View style={theme.monthBarTrack}>
                         <View
                           style={[
@@ -472,13 +493,10 @@ export default function ReportsScreen({ isDarkMode, currency }) {
               </Text>
               <View style={theme.monthChartContainer}>
                 {trendMonths.map((m) => {
-                  const barPercent = Math.min(
-                    100,
-                    Math.max(10, (m.ingreso / 3000) * 100),
-                  );
+                  const barPercent = porcentajeBarra(m.ingreso, maxIngreso);
                   return (
                     <View key={m.label} style={theme.monthBarGroup}>
-                      <Text style={theme.monthBarVal}>S/ {m.ingreso}</Text>
+                      <Text style={theme.monthBarVal}>{simbolo} {m.ingreso.toFixed(0)}</Text>
                       <View style={theme.monthBarTrack}>
                         <View
                           style={[
@@ -528,6 +546,14 @@ export default function ReportsScreen({ isDarkMode, currency }) {
         {/* PESTAÑA 3: MOVIMIENTOS (Idéntica a la Captura 2) */}
         {activeTab === "movimientos" && (
           <View>
+            <TouchableOpacity
+              style={{ backgroundColor: "#4F46E5", borderRadius: 10, paddingVertical: 10, alignItems: "center", marginBottom: 10 }}
+              onPress={exportarCSV}
+              activeOpacity={0.8}
+            >
+              <Text style={{ color: "#FFFFFF", fontWeight: "bold", fontSize: 13 }}>📥 Exportar a Excel (CSV) · Pro</Text>
+            </TouchableOpacity>
+
             {/* Filtros de Mes y Categoría */}
             <View style={theme.filterCard}>
               <View style={theme.filterRow}>
@@ -538,7 +564,7 @@ export default function ReportsScreen({ isDarkMode, currency }) {
                     onPress={() => setShowMonthModal(true)}
                   >
                     <Text style={theme.filterDropdownText} numberOfLines={1}>
-                      {selectedMonth} ∨
+                      {selectedMonth.label} ∨
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -670,18 +696,20 @@ export default function ReportsScreen({ isDarkMode, currency }) {
         <View style={theme.modalOverlay}>
           <View style={theme.modalContent}>
             <Text style={theme.modalTitle}>📅 Seleccionar Mes</Text>
-            {MONTH_FILTERS.map((m) => (
-              <TouchableOpacity
-                key={m}
-                style={theme.modalOption}
-                onPress={() => {
-                  setSelectedMonth(m);
-                  setShowMonthModal(false);
-                }}
-              >
-                <Text style={theme.modalOptionText}>{m}</Text>
-              </TouchableOpacity>
-            ))}
+            <ScrollView style={{ maxHeight: 320 }}>
+              {monthOptions.map((m) => (
+                <TouchableOpacity
+                  key={m.label}
+                  style={theme.modalOption}
+                  onPress={() => {
+                    setSelectedMonth(m);
+                    setShowMonthModal(false);
+                  }}
+                >
+                  <Text style={theme.modalOptionText}>{m.label}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
           </View>
         </View>
       </Modal>
@@ -691,6 +719,7 @@ export default function ReportsScreen({ isDarkMode, currency }) {
         <View style={theme.modalOverlay}>
           <View style={theme.modalContent}>
             <Text style={theme.modalTitle}>🏷️ Seleccionar Categoría</Text>
+            <ScrollView style={{ maxHeight: 320 }}>
             {allCategories.map((c) => (
               <TouchableOpacity
                 key={c}
@@ -703,6 +732,7 @@ export default function ReportsScreen({ isDarkMode, currency }) {
                 <Text style={theme.modalOptionText}>{c}</Text>
               </TouchableOpacity>
             ))}
+            </ScrollView>
           </View>
         </View>
       </Modal>
@@ -819,6 +849,15 @@ const baseStyles = {
     borderRadius: 4,
   },
   monthBarLabel: { fontSize: 9, marginTop: 4 },
+  errorBanner: {
+    backgroundColor: "#FEE2E2",
+    borderColor: "#EF4444",
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 12,
+  },
+  errorBannerText: { color: "#991B1B", fontSize: 13, fontWeight: "600" },
 
   statsRowGrid: { gap: 8, marginTop: 10 },
   statMetricCard: { padding: 12, borderRadius: 10, borderWidth: 1 },
