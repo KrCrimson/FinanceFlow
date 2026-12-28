@@ -52,7 +52,7 @@ module.exports = async function (req, res, next) {
       }
     }
 
-    console.warn(`[Seguridad] Intento de acceso admin no autorizado para: ${user.email}`);
+    console.warn(`[Seguridad] Intento de acceso admin no autorizado. Usuario: ${req.user.id}`);
     return res.status(403).json({ error: 'Acceso denegado: Se requieren permisos de administrador' });
 
   } catch (err) {

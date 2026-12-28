@@ -48,6 +48,7 @@ module.exports = {
           const mfaToken = jwt.sign({ id, tipo: 'mfa' }, JWT_SECRET, { expiresIn: '5m' });
           return res.json({ mfaRequerido: true, mfaToken });
         }
+        await usuariosService.registrarAcceso(id, 'inicio');
         // Generar JWT con más información del usuario (mfa:false = sesión sin segundo factor)
         const token = jwt.sign({
           id,
@@ -77,6 +78,7 @@ module.exports = {
         }
         const resultado = await usuariosService.mfaVerificarLogin(decodificado.id, codigo);
         const usuario = await usuariosService.obtenerUsuarioPorId(decodificado.id);
+        await usuariosService.registrarAcceso(decodificado.id, 'inicio');
         const token = jwt.sign({
           id: decodificado.id,
           email: usuario.email,
@@ -170,6 +172,22 @@ module.exports = {
       res.json(usuario);
     } catch (error) {
       res.status(400).json({ message: error.message });
+    }
+  },
+
+  // Cierre de sesión: el token se descarta en el dispositivo; aquí solo queda el registro
+  logout: async (req, res) => {
+    await usuariosService.registrarAcceso(req.user.id, 'cierre');
+    res.status(204).end();
+  },
+
+  // Descargar todos los datos del usuario actual
+  exportarDatos: async (req, res) => {
+    try {
+      res.json(await usuariosService.exportarDatos(req.user.id));
+    } catch (error) {
+      console.error('Error al exportar los datos:', error.message);
+      res.status(500).json({ message: 'No se pudieron preparar tus datos. Inténtalo de nuevo.' });
     }
   },
 

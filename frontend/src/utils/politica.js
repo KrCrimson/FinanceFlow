@@ -11,5 +11,5 @@
  * ════════════════════════════════════════════════════════════
  */
 // Debe ser igual a POLITICA_VERSION en backend/services/usuarios.service.js.
-export const POLITICA_VERSION = 'v1.1-2026-12-28';
-export const POLITICA_TEXTO = 'Versión v1.1 · Última actualización: 28 de diciembre de 2026';
+export const POLITICA_VERSION = 'v1.2-2026-12-28';
+export const POLITICA_TEXTO = 'Versión v1.2 · Última actualización: 28 de diciembre de 2026';

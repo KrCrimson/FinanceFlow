@@ -322,7 +322,7 @@ describe('Aceptación de la política vigente', () => {
     expect((await aceptar(token, todo)).status).toBe(200);
     expect(await pendiente(token)).toBe(false);
     const { consentimiento } = await Usuario.findOne({ email: 'vera@test.com' });
-    expect(consentimiento.politicaVersion).toMatch(/^v1\.1/);
+    expect(consentimiento.politicaVersion).toBe(require('../services/usuarios.service').POLITICA_VERSION);
     expect(consentimiento.aceptadoEn.getTime()).toBeGreaterThan(ocrAceptadoEn.getTime());
     expect(consentimiento.datosSensiblesEn).toBeInstanceOf(Date);
     expect(consentimiento.ocrAceptadoEn).toEqual(ocrAceptadoEn); // no se pierde el permiso del OCR
@@ -338,6 +338,67 @@ describe('Aceptación de la política vigente', () => {
 
   it('exige sesión', async () => {
     expect((await request(app).post('/api/usuarios/me/consentimiento').send(todo)).status).toBe(401);
+  });
+});
+
+describe('Derechos sobre los datos', () => {
+  const Acceso = require('../database/acceso.model');
+  const exportar = (token) => request(app).get('/api/usuarios/me/export').set(auth(token));
+
+  it('descarga solo los datos propios, sin contraseña, secretos ni identificadores internos', async () => {
+    const token = await registrarYEntrar('Rita Exporta', 'rita@test.com');
+    const otro = await registrarYEntrar('Saul Ajeno', 'saul@test.com');
+    await request(app).post('/api/movimientos').set(auth(token)).send(nuevoMov({ nombre: 'Compra de Rita' }));
+    await request(app).post('/api/movimientos').set(auth(otro)).send(nuevoMov({ nombre: 'Compra de Saul' }));
+    await Usuario.updateOne({ email: 'rita@test.com' }, { mfaSecreto: 'SECRETO-MFA', resetPasswordToken: 'TOKEN-RECUPERACION' });
+
+    const res = await exportar(token);
+    expect(res.status).toBe(200);
+    expect(res.body.cuenta).toMatchObject({ nombre: 'Rita Exporta', email: 'rita@test.com' });
+    expect(res.body.movimientos).toEqual([expect.objectContaining({ nombre: 'Compra de Rita', monto: 100 })]);
+    expect(Object.keys(res.body).sort()).toEqual(['accesos', 'cierres', 'cuenta', 'generadoEn', 'movimientos', 'pagos', 'recordatorios', 'registros']);
+    expect(JSON.stringify(res.body)).not.toMatch(/saul|passwordHash|\$2[aby]\$|SECRETO-MFA|TOKEN-RECUPERACION|"_id"|"userId"/i);
+    expect((await request(app).get('/api/usuarios/me/export')).status).toBe(401);
+  });
+
+  it('retirar el permiso del OCR vuelve a bloquear el envío a Google', async () => {
+    const token = await registrarYEntrar('Tito Permiso', 'tito@test.com');
+    const autorizado = async () => (await request(app).get('/api/usuarios/me').set(auth(token))).body.ocrAutorizado;
+    await request(app).post('/api/movimientos/ocr/consentimiento').set(auth(token));
+    expect(await autorizado()).toBe(true);
+    expect((await request(app).delete('/api/movimientos/ocr/consentimiento').set(auth(token))).status).toBe(200);
+    expect(await autorizado()).toBe(false);
+    const ocr = await request(app).post('/api/movimientos/ocr').set(auth(token)).send({ imageBase64: 'x'.repeat(200), mimeType: 'image/jpeg' });
+    expect(ocr.status).toBe(403);
+    expect(ocr.body.requiereConsentimientoOcr).toBe(true);
+  });
+
+  it('registra inicio, fallo y cierre; al eliminar la cuenta quedan sin datos personales', async () => {
+    // Se llama al servicio y al controlador sin pasar por /login, que está limitado a 5 intentos por IP.
+    const servicio = require('../services/usuarios.service');
+    const { login } = require('../controllers/usuarios.controller');
+    const token = await registrarYEntrar('Ugo Acceso', 'ugo@test.com');
+    const { _id } = await Usuario.findOne({ email: 'ugo@test.com' });
+    const res = { json: jest.fn(), status: jest.fn().mockReturnThis() };
+    await expect(servicio.login('ugo@test.com', 'mala-clave')).rejects.toThrow('incorrectos');
+    await login({ body: { email: 'ugo@test.com', password: PASS } }, res);
+    expect(res.json.mock.calls[0][0].token).toBeDefined();
+    expect((await request(app).post('/api/usuarios/logout').set(auth(token))).status).toBe(204);
+
+    const eventos = async () => (await Acceso.find({ usuarioId: _id }).sort('fecha _id').lean());
+    expect((await eventos()).map((a) => a.evento)).toEqual(['fallo', 'inicio', 'cierre']);
+    expect((await exportar(token)).body.accesos).toHaveLength(3);
+
+    await servicio.eliminarUsuario(_id, PASS);
+    const quedan = await eventos();
+    expect(quedan).toHaveLength(3);
+    quedan.forEach((a) => expect(Object.keys(a).sort()).toEqual(['_id', 'evento', 'fecha', 'usuarioId']));
+  });
+
+  it('los accesos se borran solos a los dos años', async () => {
+    await Acceso.init();
+    const indices = await Acceso.collection.indexes();
+    expect(indices.find((x) => x.key.fecha).expireAfterSeconds).toBe(731 * 24 * 60 * 60);
   });
 });
 

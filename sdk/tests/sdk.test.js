@@ -27,10 +27,14 @@ describe("createClient", () => {
     expect(call(fetch, 1).headers.Authorization).toBe("Bearer abc");
   });
 
-  it("logout descarta el token", () => {
-    const { api } = mk(resp({}), { token: "t" });
-    api.auth.logout();
+  it("logout avisa al servidor y descarta el token, aunque falle la red", async () => {
+    const { fetch, api } = mk(resp({}), { token: "t" });
+    fetch.mockRejectedValue(new Error("sin red"));
+    const aviso = api.auth.logout();
     expect(api.getToken()).toBeNull();
+    expect(call(fetch)).toMatchObject({ method: "POST", url: "http://x/api/usuarios/logout" });
+    expect(call(fetch).headers.Authorization).toBe("Bearer t");
+    await expect(aviso).resolves.toBeNull();
   });
 
   it("conserva status y data en el error (requiereConsentimientoOcr)", async () => {
@@ -72,6 +76,8 @@ describe("createClient", () => {
   it.each([
     ["toggleEstado", (a) => a.movimientos.toggleEstado("9"), "PATCH", "/movimientos/9/inhabilitar"],
     ["acceptOcrConsent", (a) => a.movimientos.acceptOcrConsent(), "POST", "/movimientos/ocr/consentimiento"],
+    ["revokeOcrConsent", (a) => a.movimientos.revokeOcrConsent(), "DELETE", "/movimientos/ocr/consentimiento"],
+    ["exportarDatos", (a) => a.auth.exportarDatos(), "GET", "/usuarios/me/export"],
     ["pendientes", (a) => a.cierres.pendientes("2026-12-01"), "GET", "/cierres/pendientes?localDate=2026-12-01"],
     ["resumen", (a) => a.cierres.resumen("mensual", "2026-12"), "GET", "/cierres/resumen?tipo=mensual&periodo=2026-12"],
     ["recordatorio update", (a) => a.recordatorios.update("7", {}), "PUT", "/recordatorios/7"],

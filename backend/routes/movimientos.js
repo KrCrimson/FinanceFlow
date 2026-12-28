@@ -53,5 +53,6 @@ router.post('/historico', auth, validate({ body: movimientoHistoricoSchema }), m
 // Analizar comprobante con Gemini Vision OCR (validado)
 router.post('/ocr', auth, validate({ body: analizarComprobanteSchema }), movimientosController.analizarComprobante);
 router.post('/ocr/consentimiento', auth, movimientosController.aceptarConsentimientoOcr);
+router.delete('/ocr/consentimiento', auth, movimientosController.retirarConsentimientoOcr);
 
 module.exports = router;

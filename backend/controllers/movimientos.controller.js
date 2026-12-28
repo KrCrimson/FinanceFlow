@@ -69,6 +69,16 @@ module.exports = {
       }
     }
   },
+  // Retira el permiso del OCR: el próximo escaneo vuelve a pedirlo.
+  retirarConsentimientoOcr: async (req, res) => {
+    try {
+      const Usuario = require('../database/usuario.model');
+      await Usuario.updateOne({ _id: req.user.id }, { $set: { 'consentimiento.ocrAceptadoEn': null } });
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ error: 'No se pudo retirar el permiso' });
+    }
+  },
   // Registra que el usuario aceptó el aviso previo del OCR (Ley 29733).
   aceptarConsentimientoOcr: async (req, res) => {
     try {

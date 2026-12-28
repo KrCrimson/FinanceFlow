@@ -72,4 +72,15 @@ describe('LogsController Unit Tests', () => {
     expect(res.statusCode).toBe(200);
     expect(Array.isArray(res.body)).toBe(true);
   });
+
+  it.each([['get', '/api/logs'], ['post', '/api/logs'], ['patch', '/api/logs/log1/inhabilitar']])(
+    'un usuario sin rol admin no puede usar %s %s',
+    async (metodo, ruta) => {
+      jest.spyOn(Usuario, 'findById').mockResolvedValue({ _id: 'u1', email: 'ana@mail.com', rol: 'user' });
+      const find = jest.spyOn(Log, 'find').mockResolvedValue([]);
+      const res = await request(app)[metodo](ruta).set('Authorization', `Bearer ${token}`).send({});
+      expect(res.statusCode).toBe(403);
+      expect(find).not.toHaveBeenCalled();
+    }
+  );
 });

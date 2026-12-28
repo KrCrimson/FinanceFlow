@@ -104,7 +104,22 @@ export async function register(nombre, email, password, aceptaPolitica = false, 
 }
 
 
+// Avisa al servidor para el registro de accesos; si no responde, la sesión se cierra igual.
+async function avisarCierre(token) {
+  try {
+    await fetch(`${API_BASE_URL}/api/usuarios/logout`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}` },
+      keepalive: true
+    });
+  } catch (_) {
+    /* sin conexión */
+  }
+}
+
 export function logout() {
+  const token = getToken();
+  if (token) avisarCierre(token);
   localStorage.removeItem('token');
   notifyAuthChange(); // Notificar cambio de autenticación
 }

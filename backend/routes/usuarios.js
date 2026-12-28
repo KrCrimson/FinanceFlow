@@ -55,7 +55,9 @@ router.post('/mfa/configurar', auth, mfaLimiter, usuariosController.mfaConfigura
 router.post('/mfa/activar', auth, mfaLimiter, validate({ body: mfaCodigoSchema }), usuariosController.mfaActivar);
 router.post('/mfa/desactivar', auth, mfaLimiter, validate({ body: mfaDesactivarSchema }), usuariosController.mfaDesactivar);
 
+router.post('/logout', auth, usuariosController.logout);
 router.get('/me', auth, usuariosController.getProfile);
+router.get('/me/export', auth, usuariosController.exportarDatos);
 router.put('/me', auth, validate({ body: updateProfileSchema }), usuariosController.updateProfile);
 router.post('/me/consentimiento', auth, usuariosController.aceptarPolitica);
 router.delete('/me', auth, eliminarCuentaLimiter, usuariosController.deleteProfile);

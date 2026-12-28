@@ -18,14 +18,18 @@ const router = express.Router();
 // Controlador de logs se importará aquí
 const logsController = require('../controllers/logs.controller');
 const auth = require('../middlewares/auth');
+const isAdmin = require('../middlewares/isAdmin');
+
+// Los registros incluyen a todos los usuarios: solo para administradores
+router.use(auth, isAdmin);
 
 // Ejemplo de endpoint:
 
 // Crear log
-router.post('/', auth, logsController.crearLog);
+router.post('/', logsController.crearLog);
 // Listar logs
-router.get('/', auth, logsController.listarLogs);
+router.get('/', logsController.listarLogs);
 // Inhabilitar log
-router.patch('/:id/inhabilitar', auth, logsController.inhabilitarLog);
+router.patch('/:id/inhabilitar', logsController.inhabilitarLog);
 
 module.exports = router;
