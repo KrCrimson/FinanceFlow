@@ -32,6 +32,7 @@ import { getCurrencySymbol, setCurrencySymbol, CURRENCIES } from '../utils/curre
 import { useAuth } from '../hooks/useAuth';
 
 jest.mock('../hooks/useAuth', () => ({ useAuth: jest.fn() }));
+jest.mock('../components/AceptarPolitica', () => ({ children }) => <div data-testid="politica">{children}</div>);
 
 describe('ProtectedRoute', () => {
   const renderRuta = () =>
@@ -56,6 +57,14 @@ describe('ProtectedRoute', () => {
     renderRuta();
     expect(screen.getByText('Página pública')).toBeInTheDocument();
     expect(screen.queryByText('Contenido privado')).not.toBeInTheDocument();
+  });
+
+  it('exige la política vigente, salvo donde se indique (perfil)', () => {
+    useAuth.mockReturnValue({ user: { id: 'u1' }, loading: false });
+    const { rerender } = render(<MemoryRouter><ProtectedRoute>x</ProtectedRoute></MemoryRouter>);
+    expect(screen.getByTestId('politica')).toBeInTheDocument();
+    rerender(<MemoryRouter><ProtectedRoute exigePolitica={false}>x</ProtectedRoute></MemoryRouter>);
+    expect(screen.queryByTestId('politica')).not.toBeInTheDocument();
   });
 
   it('con sesión muestra el contenido protegido', () => {

@@ -57,6 +57,7 @@ router.post('/mfa/desactivar', auth, mfaLimiter, validate({ body: mfaDesactivarS
 
 router.get('/me', auth, usuariosController.getProfile);
 router.put('/me', auth, validate({ body: updateProfileSchema }), usuariosController.updateProfile);
+router.post('/me/consentimiento', auth, usuariosController.aceptarPolitica);
 router.delete('/me', auth, eliminarCuentaLimiter, usuariosController.deleteProfile);
 
 // Rutas de recuperación de contraseña (sin autenticación)

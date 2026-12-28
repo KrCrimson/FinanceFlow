@@ -24,6 +24,7 @@ const registerSchema = z.object({
   password: z.string({ required_error: 'La contraseña es obligatoria' }).min(6, 'La contraseña debe tener al menos 6 caracteres'),
   fondoFijo: z.number().nonnegative('El fondo fijo no puede ser negativo').optional(),
   // Ley 29733: el consentimiento debe ser expreso. Sin esto no se crea la cuenta.
+  aceptaDatosSensibles: z.boolean().optional(), // opcional para no bloquear a las apps antiguas
   aceptaPolitica: z.boolean({ error: 'Debes aceptar la Política de Privacidad' }).refine((v) => v === true, { message: 'Debes aceptar la Política de Privacidad' }),
 });
 

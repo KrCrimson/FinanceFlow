@@ -65,6 +65,19 @@ export async function updateProfile(data) {
   }
 }
 
+export async function aceptarPolitica() {
+  const response = await fetch(`${API_BASE}/usuarios/me/consentimiento`, {
+    method: 'POST',
+    headers: getHeaders(),
+    body: JSON.stringify({ aceptaPolitica: true, aceptaDatosSensibles: true })
+  });
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.message || errorData.error || 'No se pudo guardar tu aceptación');
+  }
+  return response.json();
+}
+
 export async function deleteProfile(password) {
   try {
     const response = await fetch(`${API_BASE}/usuarios/me`, {

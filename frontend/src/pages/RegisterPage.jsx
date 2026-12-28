@@ -7,7 +7,8 @@
  * Calidad (RNF) ...: RNF-10
  * Casos de uso ....: CU-01 Registrar cuenta
  * Reglas de negocio : RN-01
- * Depende de ......: frontend/src/services/auth-adapter.js
+ * Depende de ......: frontend/src/components/AceptarPolitica.jsx
+ *                    frontend/src/services/auth-adapter.js
  * Lo usan .........: frontend/src/App.jsx
  * Pruebas .........: frontend/src/__tests__/RegisterPage.test.jsx
  * Documento .......: SRS FinanceFlow v4.0 (G03-FinanceFlow-FD03), Anexo A – Trazabilidad
@@ -19,13 +20,15 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { register as registerUser } from '../services/auth-adapter';
+import { TextoPolitica, TextoSensibles } from '../components/AceptarPolitica';
 
 const schema = z.object({
   nombre: z.string().min(2, { message: 'Nombre muy corto' }),
   email: z.string().email({ message: 'Email inválido' }),
   password: z.string().min(6, { message: 'Mínimo 6 caracteres' }),
-  // Ley 29733: consentimiento expreso (la casilla nunca viene marcada)
-  aceptaPolitica: z.boolean().refine((v) => v === true, { message: 'Debes aceptar la Política de Privacidad para registrarte' })
+  // Ley 29733: consentimiento expreso (las casillas nunca vienen marcadas); los ingresos son dato sensible
+  aceptaPolitica: z.boolean().refine((v) => v === true, { message: 'Debes aceptar la Política de Privacidad y los Términos para registrarte' }),
+  aceptaDatosSensibles: z.boolean().refine((v) => v === true, { message: 'Debes autorizar el tratamiento de tus ingresos para registrarte' })
 });
 
 function RegisterPage() {
@@ -34,7 +37,7 @@ function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const { register, handleSubmit, formState: { errors } } = useForm({
     resolver: zodResolver(schema),
-    defaultValues: { aceptaPolitica: false }
+    defaultValues: { aceptaPolitica: false, aceptaDatosSensibles: false }
   });
 
   const onSubmit = async (data) => {
@@ -42,7 +45,7 @@ function RegisterPage() {
     setError('');
     setSuccess('');
     try {
-      await registerUser(data.nombre, data.email, data.password, data.aceptaPolitica);
+      await registerUser(data.nombre, data.email, data.password, data.aceptaPolitica, data.aceptaDatosSensibles);
       setSuccess('Registro exitoso. Ahora puedes iniciar sesión.');
     } catch (err) {
       setError(err.message);
@@ -64,11 +67,14 @@ function RegisterPage() {
           {errors.password && <div className="text-red-500 text-sm animate-pulse">{errors.password.message}</div>}
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" {...register('aceptaPolitica')} className="mt-1" />
-            <span>
-              He leído y acepto la <a href="/privacidad" target="_blank" rel="noopener noreferrer" className="text-primary underline hover:text-accent">Política de Privacidad</a> y autorizo el tratamiento de mis datos personales conforme a la Ley N° 29733.
-            </span>
+            <TextoPolitica />
           </label>
           {errors.aceptaPolitica && <div className="text-red-500 text-sm animate-pulse">{errors.aceptaPolitica.message}</div>}
+          <label className="flex items-start gap-2 text-sm">
+            <input type="checkbox" {...register('aceptaDatosSensibles')} className="mt-1" />
+            <TextoSensibles />
+          </label>
+          {errors.aceptaDatosSensibles && <div className="text-red-500 text-sm animate-pulse">{errors.aceptaDatosSensibles.message}</div>}
           <button type="submit" disabled={loading} className="bg-primary text-text font-semibold rounded-xl py-2 mt-2 shadow hover:bg-secondary transition-colors duration-200 disabled:opacity-60">
             {loading ? 'Registrando...' : 'Registrarse'}
           </button>

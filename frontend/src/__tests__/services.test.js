@@ -223,6 +223,15 @@ describe('userService', () => {
     await expect(usuario.updateProfile({})).rejects.toThrow('Email inválido');
   });
 
+  it('aceptarPolitica envía las dos aceptaciones y propaga el error', async () => {
+    global.fetch.mockResolvedValue(ok({ politicaPendiente: false }));
+    await usuario.aceptarPolitica();
+    expect(urlLlamada()).toMatch(/\/api\/usuarios\/me\/consentimiento$/);
+    expect(JSON.parse(opcionesLlamada().body)).toEqual({ aceptaPolitica: true, aceptaDatosSensibles: true });
+    global.fetch.mockResolvedValue(fail({ message: 'Error del servidor' }, 500));
+    await expect(usuario.aceptarPolitica()).rejects.toThrow('Error del servidor');
+  });
+
   it('deleteProfile usa DELETE sobre /usuarios/me', async () => {
     global.fetch.mockResolvedValue(ok({ message: 'Cuenta eliminada exitosamente' }));
     await usuario.deleteProfile('secreta1');

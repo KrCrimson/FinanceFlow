@@ -93,13 +93,15 @@ function createClient({ baseURL, token = null, timeout = 15000, onUnauthorized, 
         if (data && data.token) jwt = data.token;
         return data;
       },
-      register: ({ nombre, email, password, aceptaPolitica = false }) =>
-        post("/usuarios/register", { nombre, email, password, aceptaPolitica }),
+      register: ({ nombre, email, password, aceptaPolitica = false, aceptaDatosSensibles = false }) =>
+        post("/usuarios/register", { nombre, email, password, aceptaPolitica, aceptaDatosSensibles }),
       logout() {
         jwt = null;
       },
       me: () => get("/usuarios/me"),
       updateProfile: (datos) => put("/usuarios/me", datos),
+      aceptarPolitica: () =>
+        post("/usuarios/me/consentimiento", { aceptaPolitica: true, aceptaDatosSensibles: true }),
       deleteAccount: (password) => del("/usuarios/me", { password }),
       forgotPassword: (email) => post("/usuarios/forgot-password", { email }),
       verifyResetToken: (resetToken) => post("/usuarios/verify-reset-token", { token: resetToken }),

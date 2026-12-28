@@ -101,7 +101,7 @@ function MainRoutes() {
           <Route
             path="/perfil"
             element={
-              <ProtectedRoute>
+              <ProtectedRoute exigePolitica={false}>
                 <ProfilePage />
               </ProtectedRoute>
             }

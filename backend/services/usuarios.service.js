@@ -47,10 +47,14 @@ const esAdministrador = (usuario) => {
 
 const MFA_MAX_INTENTOS = 5;
 const MFA_BLOQUEO_MS = 15 * 60 * 1000;
-// Versión vigente de la Política de Privacidad (debe coincidir con frontend/src/pages/PrivacidadPage.jsx).
-const POLITICA_VERSION = 'v1.0-2026-11-20';
+// Versión vigente de la Política de Privacidad y los Términos. Al cambiarla, todos deben aceptar de nuevo.
+// Debe ser igual a la de frontend/src/utils/politica.js (lo comprueba consentimiento.test.js).
+const POLITICA_VERSION = 'v1.1-2026-12-28';
+const politicaPendiente = ({ consentimiento: c }) => !(c && c.politicaVersion === POLITICA_VERSION && c.datosSensiblesEn);
 
 module.exports = {
+  POLITICA_VERSION,
+
   // Registro seguro de usuario
   register: async (data) => {
     // Validación robusta
@@ -75,7 +79,12 @@ module.exports = {
       actualizadoEn: new Date(),
       estado: 'activo',
       // Solo se registra consentimiento si el cliente lo dio; la ruta ya exige aceptaPolitica=true.
-      ...(data.aceptaPolitica === true && { consentimiento: { politicaVersion: POLITICA_VERSION, aceptadoEn: new Date() } }),
+      ...(data.aceptaPolitica === true && { consentimiento: {
+        politicaVersion: POLITICA_VERSION,
+        aceptadoEn: new Date(),
+        // Las apps antiguas no envían esta casilla: se les pedirá al entrar.
+        datosSensiblesEn: data.aceptaDatosSensibles === true ? new Date() : null,
+      } }),
     });
     await usuario.save();
     return {
@@ -107,6 +116,7 @@ module.exports = {
       rol: usuario.rol,
       mfaActivo: Boolean(usuario.mfaActivo),
       esAdmin: esAdministrador(usuario),
+      politicaPendiente: politicaPendiente(usuario),
     };
   },
 
@@ -202,6 +212,18 @@ module.exports = {
     return { message: 'Verificación en dos pasos desactivada' };
   },
 
+  // Registra la aceptación de la versión vigente (la versión la fija el servidor)
+  aceptarPolitica: async (id, { aceptaPolitica, aceptaDatosSensibles } = {}) => {
+    if (aceptaPolitica !== true || aceptaDatosSensibles !== true) throw new Error('Debes marcar las dos casillas para continuar');
+    const ahora = new Date();
+    await Usuario.updateOne({ _id: id }, { $set: {
+      'consentimiento.politicaVersion': POLITICA_VERSION,
+      'consentimiento.aceptadoEn': ahora,
+      'consentimiento.datosSensiblesEn': ahora,
+    } });
+    return { politicaPendiente: false };
+  },
+
   crearUsuario: async (data) => {
     // Solo para compatibilidad legacy, no usar en producción
     return module.exports.register(data);
@@ -290,6 +312,7 @@ module.exports = {
       rol: usuario.rol,
       mfaActivo: Boolean(usuario.mfaActivo),
       esAdmin: esAdministrador(usuario),
+      politicaPendiente: politicaPendiente(usuario),
     };
   },
 

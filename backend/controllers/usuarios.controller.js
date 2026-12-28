@@ -173,6 +173,15 @@ module.exports = {
     }
   },
 
+  // Aceptar la versión vigente de la política y los términos
+  aceptarPolitica: async (req, res) => {
+    try {
+      res.json(await usuariosService.aceptarPolitica(req.user.id, req.body));
+    } catch (error) {
+      res.status(400).json({ message: error.message });
+    }
+  },
+
   // Eliminar la cuenta del usuario actual y todos sus datos
   deleteProfile: async (req, res) => {
     try {
