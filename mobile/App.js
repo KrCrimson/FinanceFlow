@@ -43,6 +43,7 @@ import ReportsScreen from "./src/screens/ReportsScreen";
 import ProfileScreen from "./src/screens/ProfileScreen";
 import RemindersScreen from "./src/screens/RemindersScreen";
 import PlannerScreen from "./src/screens/PlannerScreen";
+import AceptarPolitica from "./src/components/AceptarPolitica";
 import { setAuthToken, setUnauthorizedHandler } from "./src/services/api";
 import { getMobileCurrencySymbol } from "./src/utils/currency";
 
@@ -137,6 +138,8 @@ export default function App() {
   }
 
   const themeNav = isDarkMode ? darkNavStyles : lightNavStyles;
+  // Sin aceptar la política vigente solo se puede entrar al perfil (ahí se elimina la cuenta)
+  const pantalla = user?.politicaPendiente && activeTab !== "profile" ? "politica" : activeTab;
 
   return (
     <SafeAreaView
@@ -208,7 +211,14 @@ export default function App() {
 
       {/* Contenido de la Pantalla Activa */}
       <View style={styles.screenContent}>
-        {activeTab === "dashboard" && (
+        {pantalla === "politica" && (
+          <AceptarPolitica
+            onAceptada={() => setUser((u) => ({ ...u, politicaPendiente: false }))}
+            onLogout={handleLogout}
+            onIrAPerfil={() => setActiveTab("profile")}
+          />
+        )}
+        {pantalla === "dashboard" && (
           <DashboardScreen
             user={user}
             onNavigateToNewMovement={() => setActiveTab("newMovement")}
@@ -217,7 +227,7 @@ export default function App() {
             currency={currency}
           />
         )}
-        {activeTab === "newMovement" && (
+        {pantalla === "newMovement" && (
           <NewMovementScreen
             onSaveSuccess={() => setActiveTab("dashboard")}
             onNavigateBack={() => setActiveTab("dashboard")}
@@ -225,28 +235,28 @@ export default function App() {
             currency={currency}
           />
         )}
-        {activeTab === "reports" && (
+        {pantalla === "reports" && (
           <ReportsScreen
             user={user}
             isDarkMode={isDarkMode}
             currency={currency}
           />
         )}
-        {activeTab === "reminders" && (
+        {pantalla === "reminders" && (
           <RemindersScreen
             user={user}
             isDarkMode={isDarkMode}
             currency={currency}
           />
         )}
-        {activeTab === "planner" && (
+        {pantalla === "planner" && (
           <PlannerScreen
             user={user}
             isDarkMode={isDarkMode}
             currency={currency}
           />
         )}
-        {activeTab === "profile" && (
+        {pantalla === "profile" && (
           <ProfileScreen
             user={user}
             onLogout={handleLogout}

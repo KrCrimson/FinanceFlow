@@ -50,9 +50,11 @@ describe('RegisterPage', () => {
 
     beforeEach(() => registerUser.mockReset().mockResolvedValue({}));
 
-    it('la casilla de la política viene sin marcar y enlaza a /privacidad', () => {
+    it('las casillas vienen sin marcar y enlazan a la política y los términos', () => {
       render(<RegisterPage />);
-      expect(screen.getByRole('checkbox')).not.toBeChecked();
+      expect(screen.getAllByRole('checkbox')).toHaveLength(2);
+      screen.getAllByRole('checkbox').forEach((c) => expect(c).not.toBeChecked());
+      expect(screen.getByRole('link', { name: /Términos/i })).toHaveAttribute('href', '/terminos');
       expect(screen.getByRole('link', { name: /Política de Privacidad/i })).toHaveAttribute('href', '/privacidad');
     });
 
@@ -66,14 +68,25 @@ describe('RegisterPage', () => {
       expect(registerUser).not.toHaveBeenCalled();
     });
 
-    it('registra enviando aceptaPolitica=true cuando se acepta', async () => {
+    it('no registra si falta autorizar los datos sensibles', async () => {
       render(<RegisterPage />);
       await act(async () => {
         llenar();
-        fireEvent.click(screen.getByRole('checkbox'));
+        fireEvent.click(screen.getAllByRole('checkbox')[0]);
         fireEvent.click(screen.getByRole('button', { name: /Registrarse/i }));
       });
-      expect(registerUser).toHaveBeenCalledWith('Test', 'test@mail.com', '123456', true);
+      expect(await screen.findByText(/Debes autorizar el tratamiento de tus ingresos/i)).toBeInTheDocument();
+      expect(registerUser).not.toHaveBeenCalled();
+    });
+
+    it('registra enviando las dos aceptaciones', async () => {
+      render(<RegisterPage />);
+      await act(async () => {
+        llenar();
+        screen.getAllByRole('checkbox').forEach((c) => fireEvent.click(c));
+        fireEvent.click(screen.getByRole('button', { name: /Registrarse/i }));
+      });
+      expect(registerUser).toHaveBeenCalledWith('Test', 'test@mail.com', '123456', true, true);
     });
   });
 });

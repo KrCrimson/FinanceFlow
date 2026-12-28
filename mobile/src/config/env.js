@@ -4,7 +4,7 @@
  * Capa / módulo ...: Prototipo móvil · Fuera del alcance de esta versión (SRS III.4)
  * Función .........: Dirección de la API y de la web oficial.
  * Lo usan .........: mobile/src/services/api.js
- *                    mobile/src/screens/RegisterScreen.js
+ *                    mobile/src/components/AceptarPolitica.js
  *                    mobile/src/screens/ProfileScreen.js
  * Pruebas .........: mobile/__tests__/api.test.js
  * Nota ............: No implementa un requerimiento funcional del SRS: es soporte técnico, utilitario o prototipo.

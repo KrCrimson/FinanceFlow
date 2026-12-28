@@ -91,10 +91,17 @@ describe("createClient", () => {
     expect(call(fetch)).toMatchObject({ method: "DELETE", url: "http://x/api/usuarios/me", body: '{"password":"pw"}' });
   });
 
-  it("register envía aceptaPolitica=false por defecto", async () => {
+  it("aceptarPolitica envía las dos aceptaciones", async () => {
+    const { fetch, api } = mk(resp({}));
+    await api.auth.aceptarPolitica();
+    expect(call(fetch)).toMatchObject({ method: "POST", url: "http://x/api/usuarios/me/consentimiento" });
+    expect(JSON.parse(call(fetch).body)).toEqual({ aceptaPolitica: true, aceptaDatosSensibles: true });
+  });
+
+  it("register envía las aceptaciones en false por defecto", async () => {
     const { fetch, api } = mk(resp({}));
     await api.auth.register({ nombre: "n", email: "e", password: "p" });
-    expect(JSON.parse(call(fetch).body).aceptaPolitica).toBe(false);
+    expect(JSON.parse(call(fetch).body)).toMatchObject({ aceptaPolitica: false, aceptaDatosSensibles: false });
   });
 });
 

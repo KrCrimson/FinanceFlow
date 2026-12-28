@@ -23,3 +23,11 @@ describe('registerSchema - consentimiento', () => {
     expect(registerSchema.safeParse({ ...base, aceptaPolitica: true }).success).toBe(true);
   });
 });
+
+describe('versión de la política', () => {
+  it('es la misma en el servidor y en la web', () => {
+    const { POLITICA_VERSION } = require('../services/usuarios.service');
+    const web = require('fs').readFileSync(require('path').join(__dirname, '../../frontend/src/utils/politica.js'), 'utf8');
+    expect(web).toContain(`'${POLITICA_VERSION}'`);
+  });
+});

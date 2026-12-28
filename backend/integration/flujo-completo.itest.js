@@ -303,6 +303,44 @@ describe('Suscripción Pro con Culqi y cuota de OCR', () => {
   });
 });
 
+describe('Aceptación de la política vigente', () => {
+  const pendiente = async (token) => (await request(app).get('/api/usuarios/me').set(auth(token))).body.politicaPendiente;
+  const aceptar = (token, body) => request(app).post('/api/usuarios/me/consentimiento').set(auth(token)).send(body);
+  const todo = { aceptaPolitica: true, aceptaDatosSensibles: true };
+
+  it('un usuario con versión antigua queda pendiente hasta aceptar las dos casillas', async () => {
+    const token = await registrarYEntrar('Vera Antigua', 'vera@test.com');
+    const ocrAceptadoEn = new Date('2026-11-21');
+    await Usuario.updateOne({ email: 'vera@test.com' }, { consentimiento: { politicaVersion: 'v1.0-2026-11-20', aceptadoEn: ocrAceptadoEn, ocrAceptadoEn } });
+    expect(await pendiente(token)).toBe(true);
+
+    expect((await aceptar(token)).status).toBe(400);
+    expect((await aceptar(token, { aceptaPolitica: true })).status).toBe(400);
+    expect((await aceptar(token, { ...todo, aceptaDatosSensibles: 'si' })).status).toBe(400);
+    expect(await pendiente(token)).toBe(true);
+
+    expect((await aceptar(token, todo)).status).toBe(200);
+    expect(await pendiente(token)).toBe(false);
+    const { consentimiento } = await Usuario.findOne({ email: 'vera@test.com' });
+    expect(consentimiento.politicaVersion).toMatch(/^v1\.1/);
+    expect(consentimiento.aceptadoEn.getTime()).toBeGreaterThan(ocrAceptadoEn.getTime());
+    expect(consentimiento.datosSensiblesEn).toBeInstanceOf(Date);
+    expect(consentimiento.ocrAceptadoEn).toEqual(ocrAceptadoEn); // no se pierde el permiso del OCR
+  });
+
+  it('quien se registra con las dos casillas no queda pendiente; desde una app antigua, sí', async () => {
+    const nuevo = { nombre: 'Nora Nueva', email: 'nora@test.com', password: PASS, ...todo };
+    expect((await request(app).post('/api/usuarios/register').send(nuevo)).status).toBe(201);
+    const { _id } = await Usuario.findOne({ email: 'nora@test.com' });
+    expect(await pendiente(jwt.sign({ id: _id }, process.env.JWT_SECRET))).toBe(false);
+    expect(await pendiente(await registrarYEntrar('Omar Antiguo', 'omar@test.com'))).toBe(true);
+  });
+
+  it('exige sesión', async () => {
+    expect((await request(app).post('/api/usuarios/me/consentimiento').send(todo)).status).toBe(401);
+  });
+});
+
 describe('Eliminación de cuenta', () => {
   // Todas las colecciones que apuntan a un usuario: si se agrega una nueva y no se borra, esta prueba falla.
   const conDueno = () => Object.values(mongoose.models).flatMap((M) => {

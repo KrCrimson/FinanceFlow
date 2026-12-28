@@ -119,6 +119,8 @@ const usuarioSchema = new mongoose.Schema({
 	consentimiento: {
 		politicaVersion: { type: String, default: null },
 		aceptadoEn: { type: Date, default: null },
+		// Los ingresos económicos son datos sensibles: se autorizan en una casilla aparte.
+		datosSensiblesEn: { type: Date, default: null },
 		// Aviso previo al primer escaneo OCR: la imagen se envía a Google (EE.UU.).
 		ocrAceptadoEn: { type: Date, default: null },
 	},

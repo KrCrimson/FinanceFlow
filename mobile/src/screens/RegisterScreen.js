@@ -11,10 +11,10 @@
  * ════════════════════════════════════════════════════════════
  */
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TextInput, TouchableOpacity, ActivityIndicator, Alert, ScrollView, Image, Linking } from 'react-native';
+import { StyleSheet, Text, View, TextInput, TouchableOpacity, ActivityIndicator, Alert, ScrollView, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { registerUser } from '../services/api';
-import { WEB_URL } from '../config/env';
+import { CasillasPolitica } from '../components/AceptarPolitica';
 
 export default function RegisterScreen({ onNavigateToLogin }) {
   const [nombre, setNombre] = useState('');
@@ -22,20 +22,21 @@ export default function RegisterScreen({ onNavigateToLogin }) {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [aceptaPolitica, setAceptaPolitica] = useState(false); // Ley 29733: consentimiento expreso
+  const [aceptaDatosSensibles, setAceptaDatosSensibles] = useState(false);
 
   const handleRegister = async () => {
     if (!nombre.trim() || !email.trim() || !password.trim()) {
       Alert.alert('Campos Obligatorios', 'Por favor completa todos los campos.');
       return;
     }
-    if (!aceptaPolitica) {
-      Alert.alert('Política de Privacidad', 'Debes aceptar la Política de Privacidad para registrarte.');
+    if (!aceptaPolitica || !aceptaDatosSensibles) {
+      Alert.alert('Falta tu autorización', 'Marca las dos casillas para registrarte.');
       return;
     }
 
     try {
       setLoading(true);
-      await registerUser(nombre.trim(), email.trim(), password, aceptaPolitica);
+      await registerUser(nombre.trim(), email.trim(), password, aceptaPolitica, aceptaDatosSensibles);
       Alert.alert('¡Registro Exitoso!', 'Tu cuenta ha sido creada. Ahora puedes iniciar sesión.');
       onNavigateToLogin();
     } catch (err) {
@@ -85,14 +86,7 @@ export default function RegisterScreen({ onNavigateToLogin }) {
             onChangeText={setPassword}
           />
 
-          <TouchableOpacity style={{ flexDirection: 'row', alignItems: 'flex-start', marginBottom: 12 }} onPress={() => setAceptaPolitica(!aceptaPolitica)} accessibilityRole="checkbox" accessibilityState={{ checked: aceptaPolitica }}>
-            <Text style={{ fontSize: 20, marginRight: 8 }}>{aceptaPolitica ? '☑' : '☐'}</Text>
-            <Text style={{ flex: 1, fontSize: 13 }}>
-              He leído y acepto la{' '}
-              <Text style={{ textDecorationLine: 'underline' }} onPress={() => Linking.openURL(`${WEB_URL}/privacidad`)}>Política de Privacidad</Text>
-              {' '}y autorizo el tratamiento de mis datos personales (Ley N° 29733).
-            </Text>
-          </TouchableOpacity>
+          <CasillasPolitica politica={aceptaPolitica} onPolitica={setAceptaPolitica} sensibles={aceptaDatosSensibles} onSensibles={setAceptaDatosSensibles} />
 
           <TouchableOpacity style={styles.submitBtn} onPress={handleRegister} disabled={loading}>
             {loading ? <ActivityIndicator color="#FFFFFF" /> : <Text style={styles.submitBtnText}>Registrarse</Text>}

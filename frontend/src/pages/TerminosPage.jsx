@@ -5,6 +5,7 @@
  * Función .........: Muestra los términos de uso.
  * Requerimientos ..: RF-38  (módulos: Información legal y ayuda)
  * Casos de uso ....: CU-01 Registrar cuenta
+ * Depende de ......: frontend/src/utils/politica.js
  * Lo usan .........: frontend/src/App.jsx
  * Documento .......: SRS FinanceFlow v4.0 (G03-FinanceFlow-FD03), Anexo A – Trazabilidad
  * Autores .........: Grupo G03 – Sebastian Arce Bracamonte, Brant Antony Chata Choque
@@ -12,6 +13,7 @@
  */
 import React from "react";
 import { Link } from "react-router-dom";
+import { POLITICA_TEXTO } from "../utils/politica";
 
 export default function TerminosPage() {
   return (
@@ -24,7 +26,7 @@ export default function TerminosPage() {
             ← Volver a FinanceFlow
           </Link>
           <h1 className="text-3xl font-extrabold text-white mt-2">Términos y Condiciones de Uso</h1>
-          <p className="text-xs text-gray-400 mt-1">Última actualización: 4 de agosto de 2026</p>
+          <p className="text-xs text-gray-400 mt-1">{POLITICA_TEXTO}</p>
         </div>
 
         {/* Content */}
@@ -51,55 +53,46 @@ export default function TerminosPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-bold text-emerald-400">3. Limitación de Responsabilidad (Conformidad con el Código Civil Peruano)</h2>
-            <p>
-              En cumplimiento del Código Civil del Perú (Arts. 1328 y 1986) y del Código de Protección y Defensa del Consumidor (Ley N° 29571):
-            </p>
+            <h2 className="text-lg font-bold text-emerald-400">3. Responsabilidad</h2>
             <ul className="list-disc pl-5 space-y-1 text-xs text-gray-400">
-              <li>
-                La Aplicación responde conforme a ley por daños directos probados provenientes de dolo o culpa grave imputable a sus desarrolladores o titulares.
-              </li>
-              <li>
-                La Aplicación <strong>no se hace responsable por daños indirectos, lucro cesante o pérdidas derivadas de culpa leve, error de digitación del usuario o eventos de caso fortuito o fuerza mayor</strong>.
-              </li>
-              <li>
-                Tampoco responde por interrupciones temporales causadas por fallas de terceros proveedores de pasarelas de pago (Flow.cl, Mercado Pago, Stripe) o caídas fortuitas de servidores en la nube.
-              </li>
+              <li>FinanceFlow responde conforme a la ley por los daños que cause. Nada en estos Términos limita los derechos que le reconoce el Código de Protección y Defensa del Consumidor (Ley N° 29571).</li>
+              <li>Usted es responsable de los datos que ingresa y de revisar los que lee el escáner de comprobantes antes de guardarlos.</li>
+              <li>El Servicio puede interrumpirse por mantenimiento, fallas de proveedores externos o causas de fuerza mayor.</li>
             </ul>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-bold text-emerald-400">4. Pasarelas de Pago y Contratación de Licencias</h2>
+            <h2 className="text-lg font-bold text-emerald-400">4. Plan Pro</h2>
             <p>
-              Los pagos para la activación del plan Pro se procesan mediante pasarelas externas seguras (Flow.cl, Mercado Pago o Stripe). FinanceFlow <strong>nunca almacena ni procesa directamente datos de tarjetas bancarias</strong>. Cualquier reclamación sobre procesamiento o devoluciones derivadas del proveedor de pago se sujetará a las políticas vigentes de la pasarela correspondiente.
+              El plan Pro <strong>aún no está a la venta</strong> y hoy no se realiza ningún cobro. Antes de venderlo publicaremos aquí el precio, la forma de pago y las condiciones de cancelación y devolución. FinanceFlow no almacena datos de tarjetas.
             </p>
           </section>
 
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-emerald-400">5. Uso Aceptable y Suspensión de Cuenta</h2>
             <p>
-              El usuario acepta no utilizar el Servicio para fines ilícitos, lavado de activos o vulneración de derechos de terceros. Nos reservamos el derecho de suspender o cancelar cuentas de usuario ante violaciones graves a la ley o intentos de hacking e ingeniería inversa del código.
+              El usuario acepta no utilizar el Servicio para fines ilícitos, lavado de activos o vulneración de derechos de terceros. Nos reservamos el derecho de suspender o cancelar cuentas de usuario ante violaciones graves a la ley o intentos de vulnerar la seguridad del Servicio.
             </p>
           </section>
 
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-emerald-400">6. Propiedad Intelectual</h2>
             <p>
-              Todos los derechos de propiedad intelectual sobre el código fuente, diseño de interfaz, marcas, logotipos y algoritmos de FinanceFlow pertenecen exclusivamente a sus titulares. Se otorga una licencia de uso personal, no exclusiva e intransferible.
+              El nombre, el logotipo y el diseño de FinanceFlow pertenecen a sus titulares. El código publicado se rige por la licencia que lo acompaña. Los datos que usted registra son suyos.
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-bold text-emerald-400">7. Modificaciones de los Términos</h2>
+            <h2 className="text-lg font-bold text-emerald-400">7. Cambios en los Términos</h2>
             <p>
-              Nos reservamos la facultad de modificar estos Términos. Notificaremos cambios significativos a través de correo electrónico o alertas dentro de la Aplicación con al menos 7 días de anticipación antes de su entrada en vigor.
+              Si cambiamos estos Términos de forma importante, se lo avisaremos dentro de la Aplicación y le pediremos aceptarlos de nuevo. Los cambios rigen desde que usted los acepta. Si no está de acuerdo, puede eliminar su cuenta desde su perfil.
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-bold text-emerald-400">8. Ley Aplicable y Jurisdicción (Perú)</h2>
+            <h2 className="text-lg font-bold text-emerald-400">8. Ley Aplicable y Reclamos</h2>
             <p>
-              Estos Términos se rigen por las leyes de la República del Perú. Para cualquier controversia no resuelta por conciliación directa, las partes se someten a la competencia territorial de los jueces y tribunales del Distrito Judicial de <strong>Tacna, Perú</strong>.
+              Estos Términos se rigen por las leyes de la República del Perú. Puede escribirnos a financeflowvalt@gmail.com para resolver cualquier problema. Esto no le impide acudir a Indecopi ni a los jueces competentes.
             </p>
           </section>
 

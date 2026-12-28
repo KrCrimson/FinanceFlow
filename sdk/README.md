@@ -24,7 +24,7 @@ Los errores traen `error.status` (0 si no hubo conexión) y `error.data` (cuerpo
 
 | Módulo | Funciones |
 |---|---|
-| `auth` | `login` · `loginMfa` · `register` · `logout` · `me` · `updateProfile` · `deleteAccount` · `forgotPassword` · `verifyResetToken` · `resetPassword` · `mfa.configurar/activar/desactivar` |
+| `auth` | `login` · `loginMfa` · `register` · `logout` · `me` · `updateProfile` · `aceptarPolitica` · `deleteAccount` · `forgotPassword` · `verifyResetToken` · `resetPassword` · `mfa.configurar/activar/desactivar` |
 | `movimientos` | `list` · `create` · `createHistorico` · `update` · `toggleEstado` · `ocr` · `acceptOcrConsent` |
 | `cierres` | `list` · `pendientes` · `resumen` · `create` · `reabrir` |
 | `recordatorios` | `list` · `create` · `update` · `remove` |

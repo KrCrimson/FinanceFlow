@@ -197,15 +197,16 @@ class AuthAdapter {
    * Registro de usuario
    * Mantiene la misma interfaz que register(nombre, email, password) original
    */
-  async register(nombre, email, password, aceptaPolitica = false) {
+  async register(nombre, email, password, aceptaPolitica = false, aceptaDatosSensibles = false) {
     return this.executeWithFallback(
-      async () => await this.sdk.auth.register({ nombre, email, password, aceptaPolitica }),
+      async () => await this.sdk.auth.register({ nombre, email, password, aceptaPolitica, aceptaDatosSensibles }),
       originalService.register,
       'register',
       nombre,
       email,
       password,
-      aceptaPolitica
+      aceptaPolitica,
+      aceptaDatosSensibles
     );
   }
 

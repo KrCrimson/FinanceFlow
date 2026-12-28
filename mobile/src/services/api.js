@@ -5,6 +5,7 @@
  * Función .........: Capa fina sobre el SDK compartido (@financeflow/sdk); conserva los nombres que usan las pantallas.
  * Depende de ......: mobile/src/config/env.js
  * Lo usan .........: mobile/App.js
+ *                    mobile/src/components/AceptarPolitica.js
  *                    mobile/src/components/CajaChicaMobileModal.js
  *                    mobile/src/screens/DashboardScreen.js
  *                    mobile/src/screens/ForgotPasswordScreen.js
@@ -44,8 +45,8 @@ export const getAuthToken = () => api.getToken();
 // Autenticación
 export const loginUser = (email, password) => api.auth.login(email, password);
 
-export const registerUser = (nombre, email, password, aceptaPolitica = false) =>
-  api.auth.register({ nombre, email, password, aceptaPolitica });
+export const registerUser = (nombre, email, password, aceptaPolitica = false, aceptaDatosSensibles = false) =>
+  api.auth.register({ nombre, email, password, aceptaPolitica, aceptaDatosSensibles });
 
 export const forgotPassword = (email) => api.auth.forgotPassword(email);
 
@@ -53,6 +54,7 @@ export const forgotPassword = (email) => api.auth.forgotPassword(email);
 export const loginMfa = (mfaToken, codigo) => api.auth.loginMfa({ mfaToken, codigo });
 export const fetchMe = () => api.auth.me();
 export const updateProfile = (datos) => api.auth.updateProfile(datos);
+export const aceptarPolitica = () => api.auth.aceptarPolitica();
 export const deleteAccount = (password) => api.auth.deleteAccount(password);
 export const mfaConfigurar = () => api.auth.mfa.configurar();
 export const mfaActivar = (codigo) => api.auth.mfa.activar(codigo);

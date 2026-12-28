@@ -5,6 +5,7 @@
  * Función .........: Muestra la política de privacidad.
  * Requerimientos ..: RF-38  (módulos: Información legal y ayuda)
  * Casos de uso ....: CU-01 Registrar cuenta
+ * Depende de ......: frontend/src/utils/politica.js
  * Lo usan .........: frontend/src/App.jsx
  * Documento .......: SRS FinanceFlow v4.0 (G03-FinanceFlow-FD03), Anexo A – Trazabilidad
  * Autores .........: Grupo G03 – Sebastian Arce Bracamonte, Brant Antony Chata Choque
@@ -12,6 +13,7 @@
  */
 import React from "react";
 import { Link } from "react-router-dom";
+import { POLITICA_TEXTO } from "../utils/politica";
 
 export default function PrivacidadPage() {
   return (
@@ -25,7 +27,7 @@ export default function PrivacidadPage() {
           </Link>
           <h1 className="text-3xl font-extrabold text-white mt-2">Política de Privacidad y Protección de Datos</h1>
           <p className="text-xs text-gray-400 mt-1">
-            Conforme a la Ley N° 29733 (Ley de Protección de Datos Personales del Perú) • Versión v1.0 · Última actualización: 20 de noviembre de 2026
+            Conforme a la Ley N° 29733 (Ley de Protección de Datos Personales del Perú) • {POLITICA_TEXTO}
           </p>
         </div>
 
@@ -33,41 +35,43 @@ export default function PrivacidadPage() {
         <div className="space-y-6 text-sm text-gray-300 leading-relaxed">
           
           <section className="space-y-2">
-            <h2 className="text-lg font-bold text-emerald-400">1. Marco Legal y Titularidad</h2>
+            <h2 className="text-lg font-bold text-emerald-400">1. Quién trata sus datos</h2>
             <p>
-              En <strong>FinanceFlow</strong> (en adelante, "la Aplicación"), tratamos sus datos personales en cumplimiento con la <strong>Ley N° 29733 (Ley de Protección de Datos Personales de la República del Perú)</strong> y su Reglamento aprobado por <strong>D.S. 003-2013-JUS</strong>.
+              <strong>FinanceFlow</strong> (en adelante, "la Aplicación") trata sus datos personales conforme a la <strong>Ley N° 29733, Ley de Protección de Datos Personales</strong>, y su Reglamento, aprobado por el <strong>Decreto Supremo N° 016-2024-JUS</strong>.
             </p>
             <p className="text-xs text-gray-400">
-              <strong>Titular del banco de datos y responsable del tratamiento:</strong> Sebastian Rodrigo Arce Bracamonte (persona natural), RUC 10717199567, Tacna, Perú. <strong>Contacto:</strong> financeflowvalt@gmail.com.
+              <strong>Titular del banco de datos y responsable del tratamiento:</strong> Sebastian Rodrigo Arce Bracamonte (persona natural), RUC 10717199567, con domicilio en Callao 261, Tacna 23001, Perú. <strong>Contacto:</strong> financeflowvalt@gmail.com. Los datos se guardan en el banco de datos de usuarios de FinanceFlow.
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-bold text-emerald-400">2. Datos Personales Recopilados y Finalidad del Tratamiento</h2>
-            <p>Recopilamos y tratamos los siguientes datos personales indispensables:</p>
+            <h2 className="text-lg font-bold text-emerald-400">2. Qué datos tratamos y para qué</h2>
             <ul className="list-disc pl-5 space-y-1 text-xs text-gray-400">
-              <li><strong>Datos de Identificación y Contacto:</strong> Nombre completo, correo electrónico y contraseña encriptada (hash Bcrypt).</li>
-              <li><strong>Datos Financieros y Registros:</strong> Transacciones de ingresos, egresos, categorías, arqueos y deudas pendientes ingresadas por el usuario.</li>
-              <li><strong>Comprobantes y Capturas (OCR):</strong> Fotografías de comprobantes enviadas voluntariamente por el usuario para la extracción automatizada de montos mediante Inteligencia Artificial.</li>
+              <li><strong>Cuenta (obligatorios):</strong> nombre, correo electrónico y contraseña, que se guarda cifrada con un hash. Sirven para crear su cuenta, iniciar sesión y recuperar el acceso. Sin ellos no es posible registrarse.</li>
+              <li><strong>Movimientos (los ingresa usted):</strong> ingresos, egresos, categorías, fondo fijo, cierres de caja y metas de compra. Sirven para mostrarle su balance y sus reportes. Usted decide qué registrar; si no registra nada, la Aplicación no tendrá qué mostrar.</li>
+              <li><strong>Préstamos y recordatorios (opcionales):</strong> descripción, monto, fecha y nombre o contacto de la otra persona. Si anota datos de otra persona, hágalo solo con su conocimiento y evite incluir más de lo necesario.</li>
+              <li><strong>Comprobantes (opcionales):</strong> la imagen que usted elige escanear. Se usa para leer el monto y los datos del comprobante. FinanceFlow no guarda la imagen.</li>
+              <li><strong>Datos técnicos:</strong> verificación en dos pasos, si la activa; fecha y versión de los textos que aceptó; y datos de los errores de la Aplicación.</li>
             </ul>
-            <p className="text-xs text-gray-400 mt-1">
-              <strong>Finalidad del Tratamiento:</strong> Los datos se tratan exclusivamente para la gestión de su cuenta, análisis presupuestario, generación de reportes y envío de comunicaciones operativas o restablecimiento de contraseña.
+            <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-xs text-amber-200">
+              <strong>Datos sensibles:</strong> la Ley N° 29733 considera sensibles los <strong>ingresos económicos</strong>. Por eso le pedimos autorizarlos en una casilla aparte. Como registrar ingresos es la función principal de la Aplicación, sin esa autorización no es posible usarla.
+            </div>
+            <p>
+              No vendemos sus datos, no los usamos para publicidad y no tomamos decisiones automatizadas ni elaboramos perfiles que le afecten.
             </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-bold text-emerald-400">3. Permisos de la Aplicación Móvil</h2>
-            <p>La versión móvil de FinanceFlow podrá solicitar los siguientes permisos estrictamente justificados:</p>
-            <ul className="list-disc pl-5 space-y-1 text-xs text-gray-400">
-              <li><strong>Cámara y Galería de Fotos:</strong> Utilizado únicamente cuando el usuario elige escanear una boleta o factura física mediante el OCR de la app. No se accede a imágenes ajenas al proceso de escaneo.</li>
-              <li><strong>Notificaciones:</strong> Utilizado opcionalmente para enviar alertas locales sobre vencimiento de préstamos o cuentas pendientes.</li>
-            </ul>
+            <h2 className="text-lg font-bold text-emerald-400">3. Permisos de la aplicación móvil</h2>
+            <p>
+              La versión móvil solo pide acceso a su <strong>galería de fotos</strong>, y únicamente cuando usted elige escanear un comprobante.
+            </p>
           </section>
 
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-emerald-400">4. Transferencia Internacional de Datos a Terceros Encargados</h2>
             <p>
-              Para prestar el servicio, transferimos ciertos datos a los siguientes proveedores tecnológicos internacionales que cumplen estrictos estándares de seguridad:
+              Para prestar el servicio, sus datos se envían a los siguientes proveedores, varios de ellos fuera del Perú:
             </p>
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left text-gray-300 border border-gray-800 rounded-xl">
@@ -82,7 +86,7 @@ export default function PrivacidadPage() {
                   <tr>
                     <td className="p-2.5 font-semibold">Culqi</td>
                     <td className="p-2.5">Perú</td>
-                    <td className="p-2.5">Procesamiento de pagos de la suscripción Pro (los datos de la tarjeta los recibe Culqi; FinanceFlow no los almacena)</td>
+                    <td className="p-2.5">Cobro del plan Pro, cuando esté a la venta. Hoy no se cobra (los datos de la tarjeta los recibe Culqi; FinanceFlow no los almacena)</td>
                   </tr>
                   <tr>
                     <td className="p-2.5 font-semibold">MongoDB Atlas</td>
@@ -100,14 +104,14 @@ export default function PrivacidadPage() {
                     <td className="p-2.5">Lectura automatizada (OCR) de las imágenes de comprobantes que usted envía</td>
                   </tr>
                   <tr>
-                    <td className="p-2.5 font-semibold">Resend / Brevo</td>
+                    <td className="p-2.5 font-semibold">Resend, Brevo o Google (Gmail)</td>
                     <td className="p-2.5">Estados Unidos / Unión Europea*</td>
                     <td className="p-2.5">Envío de correos operativos (por ejemplo, recuperación de contraseña)</td>
                   </tr>
                   <tr>
                     <td className="p-2.5 font-semibold">Sentry</td>
                     <td className="p-2.5">Estados Unidos*</td>
-                    <td className="p-2.5">Registro de errores técnicos de la aplicación</td>
+                    <td className="p-2.5">Registro de errores técnicos, sin grabar la pantalla ni recibir sus movimientos</td>
                   </tr>
                 </tbody>
               </table>
@@ -118,35 +122,70 @@ export default function PrivacidadPage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-bold text-emerald-400">5. Derechos ARCO (Acceso, Rectificación, Cancelación y Oposición)</h2>
-            <p>
-              De conformidad con la Ley N° 29733, usted tiene derecho a ejercer sus <strong>Derechos ARCO</strong> en cualquier momento:
-            </p>
-            <ul className="list-disc pl-5 space-y-1 text-xs text-gray-400">
-              <li><strong>Acceso:</strong> Obtener información sobre sus datos tratados.</li>
-              <li><strong>Rectificación:</strong> Corregir o actualizar datos inexactos.</li>
-              <li><strong>Cancelación:</strong> Solicitar la eliminación total de su cuenta y registros de la base de datos.</li>
-              <li><strong>Oposición:</strong> Oponerse al tratamiento de sus datos para fines específicos.</li>
-            </ul>
-            <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl text-xs text-emerald-300">
-              <strong>📧 Procedimiento ARCO:</strong> Para ejercer cualquiera de sus derechos, envíe una solicitud firmada adjuntando copia de su documento de identidad (DNI o Pasaporte) a la dirección de correo: <span className="font-bold underline">financeflowvalt@gmail.com</span>. Responderemos a su solicitud en los plazos legales establecidos.
+            <h2 className="text-lg font-bold text-emerald-400">5. Sus derechos y cómo ejercerlos</h2>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs text-left text-gray-300 border border-gray-800 rounded-xl">
+                <thead className="bg-gray-800 text-emerald-400 uppercase font-bold">
+                  <tr>
+                    <th className="p-2.5">Derecho</th>
+                    <th className="p-2.5">Qué puede pedir</th>
+                    <th className="p-2.5">Plazo máximo de respuesta</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-gray-800">
+                  <tr>
+                    <td className="p-2.5 font-semibold">Información</td>
+                    <td className="p-2.5">Saber para qué y cómo se tratan sus datos</td>
+                    <td className="p-2.5">8 días hábiles</td>
+                  </tr>
+                  <tr>
+                    <td className="p-2.5 font-semibold">Acceso</td>
+                    <td className="p-2.5">Obtener los datos suyos que tenemos</td>
+                    <td className="p-2.5">20 días hábiles</td>
+                  </tr>
+                  <tr>
+                    <td className="p-2.5 font-semibold">Rectificación</td>
+                    <td className="p-2.5">Corregir datos inexactos. El nombre y el correo puede cambiarlos usted mismo en su perfil</td>
+                    <td className="p-2.5">10 días hábiles</td>
+                  </tr>
+                  <tr>
+                    <td className="p-2.5 font-semibold">Cancelación</td>
+                    <td className="p-2.5">Eliminar sus datos. Puede hacerlo usted mismo, al instante, desde su perfil</td>
+                    <td className="p-2.5">10 días hábiles</td>
+                  </tr>
+                  <tr>
+                    <td className="p-2.5 font-semibold">Oposición</td>
+                    <td className="p-2.5">Oponerse a un tratamiento concreto</td>
+                    <td className="p-2.5">10 días hábiles</td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
+            <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl text-xs text-emerald-300">
+              <strong>📧 Cómo solicitarlo:</strong> escriba a <span className="font-bold underline">financeflowvalt@gmail.com</span> indicando su nombre, qué solicita, un correo para responderle, la fecha y su firma, y adjunte copia de su documento de identidad. También puede pedir una copia de sus datos en un formato reutilizable y <strong>retirar su consentimiento</strong> en cualquier momento.
+            </div>
+            <p className="text-xs text-gray-400">
+              Si no respondemos o no está de acuerdo con la respuesta, puede reclamar ante la Autoridad Nacional de Protección de Datos Personales, del Ministerio de Justicia y Derechos Humanos.
+            </p>
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-lg font-bold text-emerald-400">6. Plazo de Conservación de Datos</h2>
+            <h2 className="text-lg font-bold text-emerald-400">6. Cuánto tiempo conservamos sus datos</h2>
             <p>
-              Los datos personales se conservarán mientras la cuenta de usuario permanezca activa o hasta que el usuario ejerza su derecho de cancelación de datos, tras lo cual se procederá a su supresión segura.
+              Conservamos sus datos mientras su cuenta exista. Al usar <strong>Eliminar cuenta</strong> en su perfil se borran de inmediato, de nuestra base de datos en uso, su cuenta, movimientos, cierres, recordatorios y registros. No se puede deshacer.
+            </p>
+            <p className="text-xs text-gray-400">
+              Los proveedores de la sección 4 pueden conservar copias de respaldo y registros técnicos por un tiempo limitado, según sus propias políticas.
             </p>
           </section>
 
           <section className="space-y-2">
             <h2 className="text-lg font-bold text-emerald-400">7. Consentimiento</h2>
             <p>
-              Al crear su cuenta usted acepta esta política de forma expresa marcando la casilla correspondiente. Registramos la versión de la política aceptada y la fecha. Si la política cambia de forma importante, se lo informaremos y se le pedirá aceptarla de nuevo.
+              Al crear su cuenta usted acepta esta política y autoriza el tratamiento de sus ingresos en dos casillas separadas, que nunca vienen marcadas. Guardamos la versión aceptada y la fecha. Si la política cambia de forma importante, le pediremos aceptarla de nuevo. Si no está de acuerdo, puede eliminar su cuenta.
             </p>
             <p className="text-xs text-gray-400">
-              <strong>Lectura de comprobantes (OCR):</strong> al escanear un comprobante, la imagen se envía a Google (Estados Unidos) para extraer el monto y los datos. Antes del primer escaneo se le pedirá confirmar que está de acuerdo. Usted puede dejar de usar esta función en cualquier momento.
+              <strong>Lectura de comprobantes (OCR):</strong> al escanear, la imagen se envía a Google (Estados Unidos). Antes del primer escaneo le pediremos su autorización. Los datos leídos pueden tener errores: revíselos antes de guardar.
             </p>
           </section>
 
