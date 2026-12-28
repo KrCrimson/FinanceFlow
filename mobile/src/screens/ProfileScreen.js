@@ -4,6 +4,7 @@
  * Capa / módulo ...: Prototipo móvil · Fuera del alcance de esta versión (SRS III.4)
  * Función .........: Perfil del prototipo móvil.
  * Casos de uso ....: CU-12 Gestionar información de perfil
+ *                    CU-18 Eliminar cuenta
  * Depende de ......: mobile/src/config/env.js
  *                    mobile/src/services/api.js
  *                    mobile/src/utils/currency.js
@@ -34,7 +35,7 @@ import {
 } from "../utils/currency";
 import { WEB_URL } from "../config/env";
 import MfaMobileSection from "../components/MfaMobileSection";
-import { toggleDevPlan, updateProfile, fetchEstadoPlan } from "../services/api";
+import { toggleDevPlan, updateProfile, fetchEstadoPlan, deleteAccount } from "../services/api";
 
 export default function ProfileScreen({
   user,
@@ -52,6 +53,10 @@ export default function ProfileScreen({
     fetchEstadoPlan().then(setPlan).catch(() => setPlan(null));
   }, []);
   const [showNovedades, setShowNovedades] = useState(false);
+  const [showDelete, setShowDelete] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+  const [deleting, setDeleting] = useState(false);
 
   const handleReset = () => {
     setNombre(user?.nombre || "");
@@ -96,15 +101,19 @@ export default function ProfileScreen({
     );
   };
 
-  const handleDeleteAccount = () => {
-    Alert.alert(
-      "⚠️ Eliminar Cuenta",
-      "¿Estás completamente seguro? Esta acción eliminará permanentemente tu cuenta y todos tus movimientos.",
-      [
-        { text: "Cancelar", style: "cancel" },
-        { text: "Sí, Eliminar", style: "destructive", onPress: onLogout },
-      ],
-    );
+  const handleDeleteAccount = async () => {
+    try {
+      setDeleting(true);
+      setDeleteError("");
+      await deleteAccount(deletePassword);
+      setShowDelete(false);
+      Alert.alert("Cuenta eliminada", "Se borraron tu cuenta y todos tus datos.");
+      onLogout();
+    } catch (err) {
+      setDeleteError(err.message || "No se pudo eliminar la cuenta.");
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
@@ -478,7 +487,11 @@ export default function ProfileScreen({
             </View>
             <TouchableOpacity
               style={styles.actionBtnDanger}
-              onPress={handleDeleteAccount}
+              onPress={() => {
+                setDeletePassword("");
+                setDeleteError("");
+                setShowDelete(true);
+              }}
               activeOpacity={0.8}
             >
               <Text style={styles.actionBtnTextDanger}>Eliminar</Text>
@@ -486,6 +499,57 @@ export default function ProfileScreen({
           </View>
         </View>
       </ScrollView>
+
+      {/* Confirmación para eliminar la cuenta */}
+      <Modal
+        visible={showDelete}
+        transparent
+        animationType="fade"
+        onRequestClose={() => !deleting && setShowDelete(false)}
+      >
+        <View style={styles.deleteOverlay}>
+          <View style={styles.deleteCard}>
+            <Text style={styles.deleteTitle}>⚠️ ¿Eliminar cuenta?</Text>
+            <Text style={styles.deleteText}>
+              Se borrarán tu cuenta y todos tus datos. No se puede deshacer.
+              Escribe tu contraseña para confirmar.
+            </Text>
+            <TextInput
+              style={styles.deleteInput}
+              placeholder="Tu contraseña"
+              placeholderTextColor="#9CA3AF"
+              secureTextEntry
+              autoCapitalize="none"
+              value={deletePassword}
+              onChangeText={setDeletePassword}
+            />
+            {!!deleteError && (
+              <Text style={styles.deleteError}>{deleteError}</Text>
+            )}
+            <View style={styles.deleteRow}>
+              <TouchableOpacity
+                style={styles.actionBtnWarning}
+                onPress={() => setShowDelete(false)}
+                disabled={deleting}
+              >
+                <Text style={styles.actionBtnTextWarning}>Cancelar</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[
+                  styles.actionBtnDanger,
+                  (deleting || !deletePassword) && { opacity: 0.5 },
+                ]}
+                onPress={handleDeleteAccount}
+                disabled={deleting || !deletePassword}
+              >
+                <Text style={styles.actionBtnTextDanger}>
+                  {deleting ? "Eliminando..." : "Eliminar mi cuenta"}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
 
       {/* Modal de Novedades del Sistema */}
       <Modal
@@ -631,6 +695,31 @@ export default function ProfileScreen({
 }
 
 const styles = StyleSheet.create({
+  deleteOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.85)",
+    justifyContent: "center",
+    padding: 20,
+  },
+  deleteCard: {
+    backgroundColor: "#111827",
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: "#374151",
+    padding: 20,
+    gap: 14,
+  },
+  deleteTitle: { fontSize: 18, fontWeight: "bold", color: "#FFF" },
+  deleteText: { fontSize: 14, color: "#D1D5DB" },
+  deleteInput: {
+    borderWidth: 1,
+    borderColor: "#374151",
+    borderRadius: 12,
+    padding: 12,
+    color: "#FFF",
+  },
+  deleteError: { fontSize: 13, color: "#F87171" },
+  deleteRow: { flexDirection: "row", justifyContent: "flex-end", gap: 10 },
   container: { flex: 1, backgroundColor: "#F0FDF4" },
   scrollContent: { padding: 16, paddingBottom: 60 },
   headerBox: {

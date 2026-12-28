@@ -65,16 +65,17 @@ export async function updateProfile(data) {
   }
 }
 
-export async function deleteProfile() {
+export async function deleteProfile(password) {
   try {
     const response = await fetch(`${API_BASE}/usuarios/me`, {
       method: 'DELETE',
-      headers: getHeaders()
+      headers: getHeaders(),
+      body: JSON.stringify({ password })
     });
     
     if (!response.ok) {
       const errorData = await response.json();
-      throw new Error(errorData.message || 'Error al eliminar perfil');
+      throw new Error(errorData.message || errorData.error || 'Error al eliminar perfil');
     }
     
     return await response.json();

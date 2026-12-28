@@ -283,30 +283,6 @@ class UsuariosAdapter {
   }
 
   /**
-   * Eliminar cuenta de usuario (nuevo método del SDK)
-   */
-  async deleteAccount(password) {
-    if (!this.isSDKEnabled) {
-      throw new Error('Método disponible solo con SDK habilitado');
-    }
-    
-    try {
-      const result = await this.sdk.usuarios.deleteAccount(password);
-      
-      // Si se elimina exitosamente, limpiar localStorage
-      if (result.success) {
-        localStorage.removeItem('token');
-        localStorage.removeItem('userSettings');
-      }
-      
-      return this.adaptSDKResponse(result, 'deleteAccount');
-    } catch (error) {
-      this.log(`Error eliminando cuenta: ${error.message}`, 'error');
-      throw error;
-    }
-  }
-
-  /**
    * Actualizar token en el SDK cuando cambie
    */
   updateToken(token) {
@@ -346,7 +322,6 @@ export const changePassword = (...args) => usuariosAdapter.changePassword(...arg
 export const getUserSettings = (...args) => usuariosAdapter.getUserSettings(...args);
 export const updateUserSettings = (...args) => usuariosAdapter.updateUserSettings(...args);
 export const getUserActivity = (...args) => usuariosAdapter.getUserActivity(...args);
-export const deleteAccount = (...args) => usuariosAdapter.deleteAccount(...args);
 
 // Exportar controles del adaptador
 export const updateToken = (token) => usuariosAdapter.updateToken(token);
@@ -364,7 +339,6 @@ export default {
   getUserSettings,
   updateUserSettings,
   getUserActivity,
-  deleteAccount,
   // Controles
   updateToken,
   getAdapterStats

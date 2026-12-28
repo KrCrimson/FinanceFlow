@@ -30,7 +30,7 @@ const usuariosController = require('../controllers/usuarios.controller');
 const auth = require('../middlewares/auth');
 const isAdmin = require('../middlewares/isAdmin');
 const validate = require('../middlewares/validate');
-const { loginLimiter, forgotPasswordLimiter, mfaLimiter } = require('../middlewares/rateLimit');
+const { loginLimiter, forgotPasswordLimiter, mfaLimiter, eliminarCuentaLimiter } = require('../middlewares/rateLimit');
 const {
   registerSchema,
   loginSchema,
@@ -57,7 +57,7 @@ router.post('/mfa/desactivar', auth, mfaLimiter, validate({ body: mfaDesactivarS
 
 router.get('/me', auth, usuariosController.getProfile);
 router.put('/me', auth, validate({ body: updateProfileSchema }), usuariosController.updateProfile);
-router.delete('/me', auth, usuariosController.deleteProfile);
+router.delete('/me', auth, eliminarCuentaLimiter, usuariosController.deleteProfile);
 
 // Rutas de recuperación de contraseña (sin autenticación)
 router.post('/forgot-password', forgotPasswordLimiter, validate({ body: forgotPasswordSchema }), usuariosController.forgotPassword);

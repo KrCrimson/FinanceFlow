@@ -85,6 +85,12 @@ describe("createClient", () => {
     expect(c.url).toBe(`http://x/api${path}`);
   });
 
+  it("deleteAccount envía la contraseña", async () => {
+    const { fetch, api } = mk(resp({}));
+    await api.auth.deleteAccount("pw");
+    expect(call(fetch)).toMatchObject({ method: "DELETE", url: "http://x/api/usuarios/me", body: '{"password":"pw"}' });
+  });
+
   it("register envía aceptaPolitica=false por defecto", async () => {
     const { fetch, api } = mk(resp({}));
     await api.auth.register({ nombre: "n", email: "e", password: "p" });
