@@ -11,6 +11,7 @@
  * Depende de ......: frontend/src/services/pagosService.js
  * Lo usan .........: frontend/src/pages/ProfilePage.jsx
  *                    frontend/src/pages/ReportesPage.jsx
+ * Pruebas .........: frontend/src/__tests__/componentes-base.test.jsx
  * Documento .......: SRS FinanceFlow v4.0 (G03-FinanceFlow-FD03), Anexo A – Trazabilidad
  * Autores .........: Grupo G03 – Sebastian Arce Bracamonte, Brant Antony Chata Choque
  * ════════════════════════════════════════════════════════════
@@ -19,6 +20,12 @@ import React, { useState } from "react";
 import { crearCargoCulqi } from "../services/pagosService";
 
 const PRECIO_PRO = { moneda: "PEN", monto: 19.9, desc: "S/ 19.90" };
+
+// La venta se activa sola al configurar la llave real de Culqi; la de prueba solo sirve en desarrollo.
+const ventaActiva = () => {
+  const llave = process.env.REACT_APP_CULQI_PUBLIC_KEY || "";
+  return llave.startsWith("pk_live_") || (Boolean(llave) && process.env.NODE_ENV !== "production");
+};
 
 const CULQI_SCRIPT_URL = "https://checkout.culqi.com/js/v4";
 
@@ -59,10 +66,6 @@ export default function PaywallModal({
   const handlePagarCulqi = async () => {
     setError("");
     const publicKey = process.env.REACT_APP_CULQI_PUBLIC_KEY;
-    if (!publicKey) {
-      setError("La pasarela de pago aún no está configurada (falta la llave pública de Culqi).");
-      return;
-    }
 
     try {
       setProcesando(true);
@@ -216,17 +219,24 @@ export default function PaywallModal({
 
               <button
                 onClick={handlePagarCulqi}
-                disabled={procesando}
-                className="w-full py-4 bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-black rounded-2xl shadow-xl shadow-emerald-500/20 transition-all text-base flex items-center justify-center space-x-2 group"
+                disabled={procesando || !ventaActiva()}
+                className="w-full py-4 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 disabled:cursor-not-allowed text-gray-950 font-black rounded-2xl shadow-xl shadow-emerald-500/20 transition-all text-base flex items-center justify-center space-x-2 group"
               >
-                <span>{procesando ? "Iniciando Pago Seguro..." : `Pagar ${PRECIO_PRO.desc} con Culqi (Tarjeta / Yape)`}</span>
-                <span className="group-hover:translate-x-1 transition-transform">→</span>
+                <span>
+                  {!ventaActiva()
+                    ? "Próximamente"
+                    : procesando
+                      ? "Iniciando Pago Seguro..."
+                      : `Pagar ${PRECIO_PRO.desc} con Culqi (Tarjeta / Yape)`}
+                </span>
               </button>
 
-              <div className="text-center text-[11px] text-gray-500 flex items-center justify-center space-x-1">
-                <span>🔒 Procesamiento 100% seguro por</span>
-                <strong className="text-gray-300">Culqi</strong>
-              </div>
+              {ventaActiva() && (
+                <div className="text-center text-[11px] text-gray-500 flex items-center justify-center space-x-1">
+                  <span>🔒 Procesamiento seguro por</span>
+                  <strong className="text-gray-300">Culqi</strong>
+                </div>
+              )}
             </div>
           )}
 

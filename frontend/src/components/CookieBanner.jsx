@@ -2,7 +2,7 @@
  * ═══ FinanceFlow · Trazabilidad ═══
  * Archivo .........: frontend/src/components/CookieBanner.jsx
  * Capa / módulo ...: Frontend · Componente
- * Función .........: Aviso de cookies con «Solo Esenciales» y «Aceptar Todas», recordado en el dispositivo.
+ * Función .........: Aviso de almacenamiento esencial del navegador, recordado en el dispositivo.
  * Requerimientos ..: RF-38  (módulos: Información legal y ayuda)
  * Casos de uso ....: CU-01 Registrar cuenta
  * Lo usan .........: frontend/src/App.jsx
@@ -24,13 +24,8 @@ export default function CookieBanner() {
     }
   }, []);
 
-  const handleAceptarTodas = () => {
-    localStorage.setItem("financeflow_cookie_consent", "todas");
-    setAceptado(true);
-  };
-
-  const handleSoloEsenciales = () => {
-    localStorage.setItem("financeflow_cookie_consent", "esenciales");
+  const handleEntendido = () => {
+    localStorage.setItem("financeflow_cookie_consent", "entendido");
     setAceptado(true);
   };
 
@@ -41,9 +36,9 @@ export default function CookieBanner() {
       <div className="flex items-start space-x-3">
         <span className="text-2xl">🍪</span>
         <div className="space-y-1">
-          <h4 className="font-bold text-xs text-white">Gestión de Privacidad y Cookies</h4>
+          <h4 className="font-bold text-xs text-white">Privacidad y Cookies</h4>
           <p className="text-[11px] text-gray-400 leading-relaxed">
-            Utilizamos cookies esenciales para mantener tu sesión activa y cifrada. Puedes aceptar todas o elegir solo las cookies estrictamente necesarias. Lee nuestros{" "}
+            Guardamos en tu navegador solo lo necesario para mantener tu sesión y tus preferencias. No usamos cookies de publicidad. Lee nuestros{" "}
             <Link to="/terminos" className="text-emerald-400 underline font-semibold hover:text-emerald-300">
               Términos
             </Link>{" "}
@@ -55,20 +50,12 @@ export default function CookieBanner() {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 pt-1">
-        <button
-          onClick={handleSoloEsenciales}
-          className="py-2 px-3 bg-gray-800 hover:bg-gray-700 text-gray-300 font-bold rounded-xl text-xs transition-colors border border-gray-700 text-center"
-        >
-          Solo Esenciales
-        </button>
-        <button
-          onClick={handleAceptarTodas}
-          className="py-2 px-3 bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-black rounded-xl text-xs transition-colors shadow-lg shadow-emerald-500/20 text-center"
-        >
-          Aceptar Todas
-        </button>
-      </div>
+      <button
+        onClick={handleEntendido}
+        className="w-full py-2 px-3 bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-black rounded-xl text-xs transition-colors shadow-lg shadow-emerald-500/20 text-center"
+      >
+        Entendido
+      </button>
     </div>
   );
 }

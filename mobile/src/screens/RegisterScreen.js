@@ -14,6 +14,7 @@ import React, { useState } from 'react';
 import { StyleSheet, Text, View, TextInput, TouchableOpacity, ActivityIndicator, Alert, ScrollView, Image, Linking } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { registerUser } from '../services/api';
+import { WEB_URL } from '../config/env';
 
 export default function RegisterScreen({ onNavigateToLogin }) {
   const [nombre, setNombre] = useState('');
@@ -88,7 +89,7 @@ export default function RegisterScreen({ onNavigateToLogin }) {
             <Text style={{ fontSize: 20, marginRight: 8 }}>{aceptaPolitica ? '☑' : '☐'}</Text>
             <Text style={{ flex: 1, fontSize: 13 }}>
               He leído y acepto la{' '}
-              <Text style={{ textDecorationLine: 'underline' }} onPress={() => Linking.openURL('https://financeflow-swart.vercel.app/privacidad')}>Política de Privacidad</Text>
+              <Text style={{ textDecorationLine: 'underline' }} onPress={() => Linking.openURL(`${WEB_URL}/privacidad`)}>Política de Privacidad</Text>
               {' '}y autorizo el tratamiento de mis datos personales (Ley N° 29733).
             </Text>
           </TouchableOpacity>

@@ -37,21 +37,14 @@ import * as Sentry from '@sentry/react';
 import './index.css';
 import App from './App';
 
-// Inicialización de Sentry para Observabilidad Frontend y Error Replay
+// Inicialización de Sentry para registrar errores técnicos
 if (process.env.REACT_APP_SENTRY_DSN) {
   Sentry.init({
     dsn: process.env.REACT_APP_SENTRY_DSN,
     environment: process.env.NODE_ENV || 'development',
-    integrations: [
-      Sentry.browserTracingIntegration(),
-      Sentry.replayIntegration({
-        maskAllText: false,
-        blockAllMedia: false,
-      }),
-    ],
+    // Sin grabación de pantalla (Replay): mostraría ingresos y montos del usuario
+    integrations: [Sentry.browserTracingIntegration()],
     tracesSampleRate: process.env.NODE_ENV === 'production' ? 0.2 : 1.0,
-    replaysSessionSampleRate: 0.1,
-    replaysOnErrorSampleRate: 1.0,
   });
 }
 

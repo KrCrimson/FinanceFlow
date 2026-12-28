@@ -135,6 +135,11 @@ router.post("/crear-cargo-culqi", auth, async (req, res) => {
       });
     }
 
+    // Con una llave de prueba, cualquier tarjeta de prueba activaría Pro gratis en producción.
+    if (process.env.NODE_ENV === "production" && !secretKey.startsWith("sk_live_")) {
+      return res.status(503).json({ success: false, error: "El plan Pro aún no está a la venta" });
+    }
+
     const usuario = await Usuario.findById(req.user.id);
     if (!usuario) {
       return res.status(404).json({ success: false, error: "Usuario no encontrado" });

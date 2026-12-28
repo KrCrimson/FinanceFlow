@@ -14,6 +14,11 @@
  */
 const Sentry = require("@sentry/node");
 
+const sinCuerpo = (evento) => {
+  if (evento.request) delete evento.request.data;
+  return evento;
+};
+
 // Inicialización de Sentry para Observabilidad y Monitoreo en Tiempo Real
 if (process.env.SENTRY_DSN) {
   Sentry.init({
@@ -21,6 +26,9 @@ if (process.env.SENTRY_DSN) {
     environment: process.env.NODE_ENV || "development",
     // Trazabilidad de rendimiento (20% en prod para no saturar, 100% en dev)
     tracesSampleRate: process.env.NODE_ENV === "production" ? 0.2 : 1.0,
+    // El cuerpo de las peticiones lleva datos personales: no sale a Sentry
+    beforeSend: sinCuerpo,
+    beforeSendTransaction: sinCuerpo,
   });
   console.log("📡 [Sentry] Observabilidad y captura de errores en tiempo real activada.");
 } else {
