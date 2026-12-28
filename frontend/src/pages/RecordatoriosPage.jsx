@@ -19,6 +19,7 @@ import {
   actualizarRecordatorio,
   eliminarRecordatorio,
 } from "../services/recordatoriosService";
+import { soloDia } from "../utils/fecha";
 
 export default function RecordatoriosPage() {
   const [recordatorios, setRecordatorios] = useState([]);
@@ -111,8 +112,7 @@ export default function RecordatoriosPage() {
     
     const hoy = new Date();
     hoy.setHours(0, 0, 0, 0);
-    const vcto = new Date(item.fechaVencimiento);
-    vcto.setHours(0, 0, 0, 0);
+    const vcto = soloDia(item.fechaVencimiento);
 
     if (vcto < hoy) {
       return { text: "Vencido", color: "bg-red-500/10 text-red-400 border-red-500/20 font-bold animate-pulse" };
@@ -155,8 +155,7 @@ export default function RecordatoriosPage() {
     if (item.estado === "pagado") return false;
     const hoy = new Date();
     hoy.setHours(0, 0, 0, 0);
-    const vcto = new Date(item.fechaVencimiento);
-    vcto.setHours(0, 0, 0, 0);
+    const vcto = soloDia(item.fechaVencimiento);
     
     const diffTime = vcto - hoy;
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -370,7 +369,7 @@ export default function RecordatoriosPage() {
                           {item.contacto && (
                             <span>👤 {item.contacto}</span>
                           )}
-                          <span>📅 Vence: {new Date(item.fechaVencimiento).toLocaleDateString()}</span>
+                          <span>📅 Vence: {soloDia(item.fechaVencimiento).toLocaleDateString()}</span>
                         </div>
                       </div>
 

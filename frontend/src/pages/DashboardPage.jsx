@@ -42,8 +42,7 @@ import ReabrirModal from '../components/ReabrirModal';
 import TutorialModal from '../components/TutorialModal';
 import { getProfile } from '../services/usuarios-adapter';
 import { getCurrencySymbol } from '../utils/currency';
-
-const currentMonthStr = new Date().toISOString().slice(0, 7);
+import { hoyLocal } from '../utils/fecha';
 
 const formatMonthYear = (monthStr) => {
   if (!monthStr) return '';
@@ -68,6 +67,7 @@ function DashboardPage() {
     window.addEventListener('currency_changed', handleCurrencyChange);
     return () => window.removeEventListener('currency_changed', handleCurrencyChange);
   }, []);
+  const currentMonthStr = hoyLocal().slice(0, 7);
   const [mesFiltro, setMesFiltro] = useState(currentMonthStr);
   const [dropdownAbierto, setDropdownAbierto] = useState(false);
 
@@ -82,8 +82,7 @@ function DashboardPage() {
 
   const cargarPendientesYPerfil = async () => {
     try {
-      const localDate = new Date().toISOString().slice(0, 10);
-      const dataPendientes = await getCierresPendientes(localDate);
+      const dataPendientes = await getCierresPendientes(hoyLocal());
       setPendientes(dataPendientes);
       
       const dataPerfil = await getProfile();
@@ -229,10 +228,8 @@ function DashboardPage() {
   
   const esMesFiltroAutoCerrado = (() => {
     if (mesFiltro === 'general') return false;
-    const today = new Date();
-    const currentPeriodo = today.toISOString().slice(0, 7); // YYYY-MM
     const [y1, m1] = mesFiltro.split('-').map(Number);
-    const [y2, m2] = currentPeriodo.split('-').map(Number);
+    const [y2, m2] = currentMonthStr.split('-').map(Number);
     const diferenciaMeses = (y2 - y1) * 12 + (m2 - m1);
     return diferenciaMeses >= 2;
   })();

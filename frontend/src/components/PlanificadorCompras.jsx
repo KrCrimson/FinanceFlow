@@ -14,6 +14,7 @@
  * ════════════════════════════════════════════════════════════
  */
 import React, { useState } from 'react';
+import { alMediodia, hoyLocal } from '../utils/fecha';
 
 function PlanificadorCompras({ resumenMensual, movimientos, balanceTotal, onCrearEgreso, onUpdateEgreso }) {
   const [mostrarModal, setMostrarModal] = useState(false);
@@ -44,7 +45,7 @@ function PlanificadorCompras({ resumenMensual, movimientos, balanceTotal, onCrea
         tipo: 'egreso',
         categoria: 'Otros',
         estado: 'planificado',
-        fecha: new Date().toISOString()
+        fecha: alMediodia(hoyLocal())
       });
     }
     setNuevoNombre('');
@@ -58,7 +59,7 @@ function PlanificadorCompras({ resumenMensual, movimientos, balanceTotal, onCrea
         if (onUpdateEgreso) {
           await onUpdateEgreso(compra.id, {
             estado: 'activo',
-            fecha: new Date().toISOString()
+            fecha: alMediodia(hoyLocal())
           });
         }
       } catch (err) {
