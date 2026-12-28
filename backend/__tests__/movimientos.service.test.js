@@ -255,6 +255,31 @@ describe('movimientos.service - listarMovimientos (ingresos recurrentes)', () =>
     expect(r[0].fecha.toISOString()).toBe('2026-12-15T12:00:00.000Z');
   });
 
+  it('un cobro del 31 se registra el último día en los meses cortos y vuelve al 31 después', async () => {
+    const lista = [recurrente(new Date('2026-10-31T12:00:00Z'))];
+    conLista(lista);
+    const abrirEl = async (dia) => {
+      jest.setSystemTime(new Date(`${dia}T12:00:00-05:00`));
+      await movimientosService.listarMovimientos('user1');
+      return lista.map((m) => m.fecha.toISOString().slice(0, 10));
+    };
+    expect(await abrirEl('2026-11-29')).toEqual(['2026-10-31']);
+    expect(await abrirEl('2026-11-30')).toEqual(['2026-11-30', '2026-10-31']);
+    // El de noviembre también es constante: no debe adelantar diciembre al día 30
+    expect(await abrirEl('2026-12-30')).toHaveLength(2);
+    expect((await abrirEl('2026-12-31'))[0]).toBe('2026-12-31');
+    expect(await abrirEl('2027-02-27')).toHaveLength(3);
+    expect((await abrirEl('2027-02-28'))[0]).toBe('2027-02-28');
+  });
+
+  it('dos cobros iguales en días distintos conservan el primero del mes', async () => {
+    const lista = [recurrente(new Date('2026-09-20T12:00:00Z')), recurrente(new Date('2026-09-05T12:00:00Z'))];
+    conLista(lista);
+    jest.setSystemTime(new Date('2026-10-06T12:00:00-05:00'));
+    const r = await movimientosService.listarMovimientos('user1');
+    expect(r[0].fecha.toISOString().slice(0, 10)).toBe('2026-10-05');
+  });
+
   it('ignora los ingresos recurrentes inactivos', async () => {
     conLista([{ ...recurrente(new Date(2026, 8, 15, 12)), estado: 'inactivo' }]);
     await movimientosService.listarMovimientos('user1');
