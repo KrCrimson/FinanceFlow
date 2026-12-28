@@ -7,7 +7,7 @@
     "dev": "node app.js",
     "test": "jest --config jest.config.js",
     "test:ci": "jest --config jest.config.js --coverage",
-    "test:integration": "jest --config jest.integration.config.js --runInBand"
+    "test:integration": "node --experimental-vm-modules node_modules/jest/bin/jest.js --config jest.integration.config.js --runInBand"
   },
   "devDependencies": {
     "@babel/core": "^7.28.5",
@@ -30,10 +30,5 @@
     "mongoose": "9.13.1",
     "nodemailer": "^10.1.7",
     "zod": "^4.4.3"
-  },
-  "overrides": {
-    "mongoose": {
-      "mongodb": "7.5.0"
-    }
   }
 }
