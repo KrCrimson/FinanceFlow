@@ -6,7 +6,6 @@
  * Depende de ......: mobile/src/config/env.js
  * Lo usan .........: mobile/App.js
  *                    mobile/src/components/CajaChicaMobileModal.js
- *                    mobile/src/components/PaywallModal.js
  *                    mobile/src/screens/DashboardScreen.js
  *                    mobile/src/screens/ForgotPasswordScreen.js
  *                    mobile/src/screens/LoginScreen.js

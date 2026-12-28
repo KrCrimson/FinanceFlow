@@ -321,21 +321,19 @@ module.exports = {
     await usuario.save();
 
     // Configurar email
-    let frontendURL = process.env.FRONTEND_URL;
-    if (!frontendURL && requestOrigin) {
-      frontendURL = requestOrigin.replace(/\/$/, '');
-    }
-    if (!frontendURL) {
-      frontendURL = 'http://localhost:3001';
-    }
+    // Fuera de desarrollo nunca se usa el origen de quien lo pide ni se le devuelve el enlace: permitiría tomar cuentas ajenas.
+    const esDesarrollo = ['development', 'test'].includes(process.env.NODE_ENV);
+    const frontendURL = (process.env.FRONTEND_URL || (esDesarrollo
+      ? requestOrigin || 'http://localhost:3001'
+      : 'https://financeflow-frontend.vercel.app')).replace(/\/$/, '');
     const resetURL = `${frontendURL}/reset-password?token=${resetToken}`;
 
     // Verificar si el email está configurado
     const isEmailUnconfigured = !process.env.EMAIL_USER || !process.env.EMAIL_PASS || 
                                  process.env.EMAIL_USER === 'tu-email-real@gmail.com';
 
-    if (isEmailUnconfigured) {
-      // Activar simulación/fallback amigable tanto en desarrollo como en producción si no hay SMTP configurado
+    if (isEmailUnconfigured && esDesarrollo) {
+      // Simulación solo para desarrollo, cuando no hay correo configurado
       const fs = require('fs');
       const path = require('path');
       const logMsg = `[${new Date().toISOString()}] Email: ${usuario.email} | URL: ${resetURL}\n`;
@@ -420,7 +418,7 @@ module.exports = {
     // 1. Intentar con Brevo (Vía API REST HTTPS - Permite enviar a CUALQUIER correo en plan gratuito sin dominio verificado)
     if (process.env.BREVO_API_KEY) {
       try {
-        console.log('Intentando enviar email con Brevo a:', usuario.email);
+        console.log('Intentando enviar email con Brevo');
         const response = await fetch('https://api.brevo.com/v3/smtp/email', {
           method: 'POST',
           headers: {
@@ -459,7 +457,7 @@ module.exports = {
     // 2. Intentar con Resend (Vía API REST HTTPS - Inmune a bloqueos de puertos en Render)
     if (process.env.RESEND_API_KEY) {
       try {
-        console.log('Intentando enviar email con Resend a:', usuario.email);
+        console.log('Intentando enviar email con Resend');
         const response = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: {
@@ -490,7 +488,7 @@ module.exports = {
     // 2. Fallback a Gmail SMTP (Nodemailer)
     try {
       const transporter = module.exports.createMailTransporter();
-      console.log('Enviando email vía Gmail SMTP a:', usuario.email);
+      console.log('Enviando email vía Gmail SMTP');
       console.log('Configuración de email:', {
         service: 'gmail',
         user: process.env.EMAIL_USER ? '***configurado***' : 'NO_CONFIGURADO',
@@ -498,20 +496,19 @@ module.exports = {
       });
       
       await transporter.sendMail(mailOptions);
-      console.log('Email enviado exitosamente vía Gmail SMTP a:', usuario.email);
+      console.log('Email enviado exitosamente vía Gmail SMTP');
       
       return { message: 'Email de recuperación enviado exitosamente' };
     } catch (error) {
-      console.error('Error al enviar email (activando fallback amigable):', error.message);
-      
-      // En lugar de borrar el token y fallar, dejamos el token activo en la DB
-      // y devolvemos la URL de demostración para no arruinar la experiencia
-      console.log('----------------------------------------------------');
-      console.log('🛠️ [SMTP FALLIDO - FALLBACK] Enlace de recuperación generado:');
-      console.log(`Email: ${usuario.email}`);
-      console.log(`Enlace: ${resetURL}`);
-      console.log('----------------------------------------------------');
-      
+      console.error('Error al enviar email de recuperación:', error.message);
+
+      if (!esDesarrollo) {
+        usuario.resetPasswordToken = null;
+        usuario.resetPasswordExpires = null;
+        await usuario.save();
+        throw new Error('No se pudo enviar el correo de recuperación. Inténtalo de nuevo más tarde.');
+      }
+
       return { 
         message: `Simulación activa (El servidor SMTP experimentó un problema de conexión: ${error.message || 'Timeout'}).`, 
         devResetUrl: resetURL 

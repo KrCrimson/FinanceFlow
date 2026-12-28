@@ -91,8 +91,8 @@ const corsOptions = {
     if (!origin) return callback(null, true);
 
     const isAllowedExact = allowedOrigins.includes(origin);
-    // Permitir exclusivamente previews oficiales del proyecto FinanceFlow en Vercel
-    const isOfficialPreview = /^https:\/\/(financeflow|sistema-balance)(-[a-z0-9-]+)?\.vercel\.app$/.test(origin);
+    // Solo la web oficial y las vistas previas de nuestra cuenta de Vercel (otros "financeflow-*" son de terceros)
+    const isOfficialPreview = /^https:\/\/financeflow-frontend(-[a-z0-9-]+-sebastians-projects-487d2baa)?\.vercel\.app$/.test(origin);
 
     if (isAllowedExact || isOfficialPreview) {
       callback(null, true);
@@ -108,16 +108,9 @@ app.use(cors(corsOptions));
 // Configuración de Proxy para Rate Limiting seguro en producción
 app.set('trust proxy', 1);
 
-// Middleware de logging con redacción de contraseñas y datos sensibles
+// Solo método y ruta: el cuerpo lleva datos personales (correos, montos, comprobantes)
 app.use((req, res, next) => {
-  const safeBody = { ...req.body };
-  if (safeBody.password) safeBody.password = '[REDACTED]';
-  if (safeBody.newPassword) safeBody.newPassword = '[REDACTED]';
-  if (safeBody.currentPassword) safeBody.currentPassword = '[REDACTED]';
-  if (safeBody.token) safeBody.token = '[REDACTED]';
-  // Segundo factor (MFA): ni los códigos ni el token temporal deben quedar en los registros
-  ['codigo', 'mfaToken', 'secreto', 'codigosRecuperacion'].forEach((k) => { if (safeBody[k]) safeBody[k] = '[REDACTED]'; });
-  console.log(`${req.method} ${req.path}`, safeBody);
+  console.log(`${req.method} ${req.path}`);
   next();
 });
 

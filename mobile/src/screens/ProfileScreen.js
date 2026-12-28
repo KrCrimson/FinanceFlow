@@ -4,7 +4,7 @@
  * Capa / módulo ...: Prototipo móvil · Fuera del alcance de esta versión (SRS III.4)
  * Función .........: Perfil del prototipo móvil.
  * Casos de uso ....: CU-12 Gestionar información de perfil
- * Depende de ......: mobile/src/components/PaywallModal.js
+ * Depende de ......: mobile/src/config/env.js
  *                    mobile/src/services/api.js
  *                    mobile/src/utils/currency.js
  * Lo usan .........: mobile/App.js
@@ -32,7 +32,7 @@ import {
   getMobileCurrencySymbol,
   setMobileCurrencySymbol,
 } from "../utils/currency";
-import PaywallModal from "../components/PaywallModal";
+import { WEB_URL } from "../config/env";
 import MfaMobileSection from "../components/MfaMobileSection";
 import { toggleDevPlan, updateProfile, fetchEstadoPlan } from "../services/api";
 
@@ -46,7 +46,6 @@ export default function ProfileScreen({
   const [email, setEmail] = useState(user?.email || "");
   const [moneda, setMoneda] = useState(getMobileCurrencySymbol());
   const [saving, setSaving] = useState(false);
-  const [showPaywall, setShowPaywall] = useState(false);
   // Plan real de la cuenta (Gratis o Pro) y escaneos OCR usados este mes
   const [plan, setPlan] = useState(null);
   useEffect(() => {
@@ -292,14 +291,12 @@ export default function ProfileScreen({
               alignItems: "center",
               marginBottom: 8,
             }}
-            onPress={() => setShowPaywall(true)}
-            activeOpacity={0.8}
-            disabled={plan?.esPremium}
+            disabled
           >
             <Text
               style={{ color: "#111827", fontWeight: "bold", fontSize: 14 }}
             >
-              {plan?.esPremium ? "✅ Ya tienes FinanceFlow Pro" : "⭐ Actualizar a Pro (S/ 19.90)"}
+              {plan?.esPremium ? "✅ Ya tienes FinanceFlow Pro" : "⭐ Próximamente"}
             </Text>
           </TouchableOpacity>
           {plan && !plan.esPremium && (
@@ -429,7 +426,7 @@ export default function ProfileScreen({
                   borderRadius: 12,
                   alignItems: "center",
                 }}
-                onPress={() => Linking.openURL("https://financeflow-swart.vercel.app/terminos")}
+                onPress={() => Linking.openURL(`${WEB_URL}/terminos`)}
               >
                 <Text style={{ color: "#374151", fontWeight: "bold", fontSize: 12 }}>
                   📄 Términos de Uso
@@ -445,7 +442,7 @@ export default function ProfileScreen({
                   borderRadius: 12,
                   alignItems: "center",
                 }}
-                onPress={() => Linking.openURL("https://financeflow-swart.vercel.app/privacidad")}
+                onPress={() => Linking.openURL(`${WEB_URL}/privacidad`)}
               >
                 <Text style={{ color: "#374151", fontWeight: "bold", fontSize: 12 }}>
                   🔒 Privacidad (ARCO)
@@ -489,14 +486,6 @@ export default function ProfileScreen({
           </View>
         </View>
       </ScrollView>
-
-      {/* Modal Paywall Pro Yape / BCP */}
-      <PaywallModal
-        visible={showPaywall}
-        onClose={() => setShowPaywall(false)}
-        isDarkMode={isDarkMode}
-        userEmail={user?.email}
-      />
 
       {/* Modal de Novedades del Sistema */}
       <Modal

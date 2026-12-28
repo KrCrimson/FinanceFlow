@@ -26,6 +26,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom';
 import ProtectedRoute from '../components/ProtectedRoute';
 import ErrorBoundary from '../components/ErrorBoundary';
 import CookieBanner from '../components/CookieBanner';
+import PaywallModal from '../components/PaywallModal';
 import LogoutButton from '../components/LogoutButton';
 import { getCurrencySymbol, setCurrencySymbol, CURRENCIES } from '../utils/currency';
 import { useAuth } from '../hooks/useAuth';
@@ -96,29 +97,42 @@ describe('CookieBanner', () => {
 
   const renderBanner = () => render(<MemoryRouter><CookieBanner /></MemoryRouter>);
 
-  it('aparece cuando el usuario aún no eligió', () => {
+  it('aparece la primera vez', () => {
     renderBanner();
-    expect(screen.getByText('Aceptar Todas')).toBeInTheDocument();
-    expect(screen.getByText('Solo Esenciales')).toBeInTheDocument();
+    expect(screen.getByText('Entendido')).toBeInTheDocument();
   });
 
-  it('"Solo Esenciales" guarda la elección y oculta el banner', () => {
+  it('"Entendido" lo recuerda y lo oculta', () => {
     renderBanner();
-    fireEvent.click(screen.getByText('Solo Esenciales'));
-    expect(localStorage.getItem('financeflow_cookie_consent')).toBe('esenciales');
-    expect(screen.queryByText('Aceptar Todas')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByText('Entendido'));
+    expect(localStorage.getItem('financeflow_cookie_consent')).toBe('entendido');
+    expect(screen.queryByText('Entendido')).not.toBeInTheDocument();
   });
 
-  it('"Aceptar Todas" guarda la elección', () => {
-    renderBanner();
-    fireEvent.click(screen.getByText('Aceptar Todas'));
-    expect(localStorage.getItem('financeflow_cookie_consent')).toBe('todas');
-  });
-
-  it('no aparece si ya había una elección guardada', () => {
+  it('no aparece si ya se había respondido, también con el aviso anterior', () => {
     localStorage.setItem('financeflow_cookie_consent', 'todas');
     renderBanner();
-    expect(screen.queryByText('Aceptar Todas')).not.toBeInTheDocument();
+    expect(screen.queryByText('Entendido')).not.toBeInTheDocument();
+  });
+});
+
+describe('PaywallModal', () => {
+  const entorno = { ...process.env };
+  afterEach(() => { process.env = { ...entorno }; });
+  const abrir = (llave, modo) => {
+    process.env = { ...entorno, REACT_APP_CULQI_PUBLIC_KEY: llave, NODE_ENV: modo };
+    render(<PaywallModal isOpen onClose={() => {}} />);
+  };
+
+  it('en producción con llave de prueba no permite pagar', () => {
+    abrir('pk_test_x', 'production');
+    expect(screen.getByRole('button', { name: /Próximamente/ })).toBeDisabled();
+    expect(screen.queryByText(/con Culqi/)).not.toBeInTheDocument();
+  });
+
+  it('con llave real permite pagar', () => {
+    abrir('pk_live_x', 'production');
+    expect(screen.getByRole('button', { name: /Pagar S\/ 19.90 con Culqi/ })).toBeEnabled();
   });
 });
 

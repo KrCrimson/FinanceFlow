@@ -313,6 +313,5 @@ describe('MFA · registros del servidor', () => {
     expect(escrito).toContain('/api/usuarios/login/mfa');
     expect(escrito).not.toContain(mfaToken);
     expect(escrito).not.toContain(codigo);
-    expect(escrito).toContain('[REDACTED]');
   });
 });
