@@ -23,6 +23,7 @@ import { createMovimiento } from '../services/movimientos-adapter';
 import { getCierres } from '../services/cierresService';
 import { useImageToMovimiento } from '../hooks/useImageToMovimiento';
 import { useNavigate } from 'react-router-dom';
+import { alMediodia, hoyLocal } from '../utils/fecha';
 
 function MovimientoFormPage() {
   const navigate = useNavigate();
@@ -37,7 +38,7 @@ function MovimientoFormPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [esRecurrente, setEsRecurrente] = useState(false);
-  const [fecha, setFecha] = useState(new Date().toISOString().slice(0, 10));
+  const [fecha, setFecha] = useState(hoyLocal());
   const [cierres, setCierres] = useState([]);
   const { processImage, result, loading: loadingImg, error: ocrError, necesitaConsentimiento, aceptarConsentimiento, rechazarConsentimiento } = useImageToMovimiento();
 
@@ -112,8 +113,7 @@ function MovimientoFormPage() {
     const mes = fechaStr.slice(0, 7); // YYYY-MM
     
     // 1. Auto-cierre por antigüedad >= 2 meses
-    const today = new Date();
-    const currentPeriodo = today.toISOString().slice(0, 7); // YYYY-MM
+    const currentPeriodo = hoyLocal().slice(0, 7); // YYYY-MM
     const [y1, m1] = mes.split('-').map(Number);
     const [y2, m2] = currentPeriodo.split('-').map(Number);
     const diferenciaMeses = (y2 - y1) * 12 + (m2 - m1);
@@ -126,7 +126,7 @@ function MovimientoFormPage() {
   };
   const esFechaSeleccionadaCerrada = isFechaCerrada(fecha);
 
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = hoyLocal();
   const maxDate = todayStr;
   
   const minDate = (() => {
@@ -183,7 +183,7 @@ function MovimientoFormPage() {
         monto: Number(monto),
         categoria: categoriaFinal,
         descripcion: descripcion.trim(),
-        fecha: new Date(fecha + 'T12:00:00.000Z'),
+        fecha: alMediodia(fecha),
         esRecurrente: tipo === 'ingreso' ? esRecurrente : false
       });
       setSuccess('¡Movimiento registrado exitosamente!');
@@ -213,7 +213,7 @@ function MovimientoFormPage() {
     setMostrarCategoriaPersonalizada(false);
     setDescripcion('');
     setEsRecurrente(false);
-    setFecha(new Date().toISOString().slice(0, 10));
+    setFecha(hoyLocal());
     setError('');
     setSuccess('');
   };
@@ -360,8 +360,7 @@ function MovimientoFormPage() {
               <div>
                 <strong>Periodo Cerrado:</strong> El mes seleccionado ({fecha.slice(0, 7)}) está cerrado. {
                   (() => {
-                    const today = new Date();
-                    const currentPeriodo = today.toISOString().slice(0, 7);
+                    const currentPeriodo = hoyLocal().slice(0, 7);
                     const [y1, m1] = fecha.slice(0, 7).split('-').map(Number);
                     const [y2, m2] = currentPeriodo.split('-').map(Number);
                     const diff = (y2 - y1) * 12 + (m2 - m1);

@@ -13,6 +13,7 @@
  * ════════════════════════════════════════════════════════════
  */
 import { useState } from 'react';
+import { hoyLocal } from '../utils/fecha';
 
 export function useImageToMovimiento() {
   const [loading, setLoading] = useState(false);
@@ -58,7 +59,7 @@ export function useImageToMovimiento() {
           monto: res.data.monto || '',
           nombre: res.data.nombre || 'Movimiento detectado',
           categoria: res.data.categoria || 'Otros',
-          fecha: res.data.fecha ? res.data.fecha.split('T')[0] : new Date().toISOString().slice(0, 10),
+          fecha: res.data.fecha ? res.data.fecha.split('T')[0] : hoyLocal(),
           tipo: res.data.tipo || 'egreso'
         });
         return;

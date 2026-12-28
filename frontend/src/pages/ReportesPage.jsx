@@ -30,6 +30,7 @@ import {
   GraficoCircular,
 } from "../components/Graficos";
 import logger from "../utils/logger";
+import { hoyLocal } from "../utils/fecha";
 import { exportToExcel, exportToPDF } from "../utils/exportUtils";
 import PaywallModal from "../components/PaywallModal";
 import { getEstadoPlan } from "../services/pagosService";
@@ -257,7 +258,7 @@ function ReportesPage() {
                   }
                   exportToExcel(
                     movimientosFiltrados,
-                    `Reportes-FinanceFlow-${new Date().toISOString().slice(0, 10)}.csv`,
+                    `Reportes-FinanceFlow-${hoyLocal()}.csv`,
                   );
                 }}
                 className="bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 rounded-xl transition-all duration-200 text-sm font-bold shadow-sm flex items-center gap-1.5 cursor-pointer"
