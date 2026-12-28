@@ -225,8 +225,9 @@ describe('userService', () => {
 
   it('deleteProfile usa DELETE sobre /usuarios/me', async () => {
     global.fetch.mockResolvedValue(ok({ message: 'Cuenta eliminada exitosamente' }));
-    await usuario.deleteProfile();
+    await usuario.deleteProfile('secreta1');
     expect(opcionesLlamada().method).toBe('DELETE');
+    expect(JSON.parse(opcionesLlamada().body)).toEqual({ password: 'secreta1' });
     expect(urlLlamada()).toMatch(/\/api\/usuarios\/me$/);
   });
 

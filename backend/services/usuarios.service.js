@@ -2,7 +2,7 @@
  * ═══ FinanceFlow · Trazabilidad ═══
  * Archivo .........: backend/services/usuarios.service.js
  * Capa / módulo ...: Backend · Servicios (lógica)
- * Función .........: Lógica de cuenta: crear cuenta, iniciar sesión, perfil, baja lógica, enlace de recuperación de 10 minutos y restablecimiento de contraseña; y la verificación en dos pasos: configurar, activar, verificar el segundo factor (código o recuperación, sin reutilizar, con bloqueo tras 5 fallos) y desactivar.
+ * Función .........: Lógica de cuenta: crear cuenta, iniciar sesión, perfil, eliminación definitiva de la cuenta y sus datos, enlace de recuperación de 10 minutos y restablecimiento de contraseña; y la verificación en dos pasos: configurar, activar, verificar el segundo factor (código o recuperación, sin reutilizar, con bloqueo tras 5 fallos) y desactivar.
  * Requerimientos ..: RF-01, RF-02, RF-04, RF-05, RF-07, RF-08, RF-41, RF-42, RF-43, RF-44  (módulos: Cuenta, Perfil)
  * Calidad (RNF) ...: RNF-01, RNF-05
  * Casos de uso ....: CU-01 Registrar cuenta
@@ -13,7 +13,7 @@
  *                    CU-18 Eliminar cuenta
  *                    CU-23 Configurar la verificación en dos pasos (MFA)
  * Reglas de negocio : RN-01, RN-09, RN-20, RN-23, RN-24, RN-26, RN-27, RN-28, RN-29
- * Depende de ......: backend/database/usuario.model.js
+ * Depende de ......: backend/database/usuario.model.js y los modelos con datos del usuario
  *                    backend/utils/totp.js
  * Lo usan .........: backend/controllers/usuarios.controller.js
  * Pruebas .........: backend/__tests__/e2e.test.js
@@ -30,6 +30,11 @@ const bcrypt = require('bcryptjs');
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 const Usuario = require('../database/usuario.model');
+const Movimiento = require('../database/movimiento.model');
+const Cierre = require('../database/cierre.model');
+const Recordatorio = require('../database/recordatorio.model');
+const Log = require('../database/log.model');
+const Pago = require('../database/pago.model');
 const totp = require('../utils/totp');
 
 // Cuentas con permisos de administrador: rol 'admin' en la base de datos o correo en ADMIN_EMAILS.
@@ -253,20 +258,23 @@ module.exports = {
     };
   },
 
-  eliminarUsuario: async (id) => {
-    const usuario = await Usuario.findByIdAndUpdate(
-      id,
-      { estado: 'eliminado', actualizadoEn: new Date() },
-      { new: true }
-    );
+  // Borra de verdad la cuenta y todo lo suyo (Ley 29733, derecho de cancelación).
+  // El usuario va al final: si algo falla a medias, puede volver a entrar y reintentar.
+  // Cuando haya cobros reales, los pagos deberán conservarse sin correo en lugar de borrarse.
+  eliminarUsuario: async (id, password) => {
+    const usuario = await Usuario.findById(id);
     if (!usuario) throw new Error('Usuario no encontrado');
-    return {
-      id: usuario._id,
-      nombre: usuario.nombre,
-      email: usuario.email,
-      estado: usuario.estado,
-      creadoEn: usuario.creadoEn,
-    };
+    if (typeof password !== 'string' || !password) throw new Error('Ingresa tu contraseña para eliminar la cuenta');
+    if (!(await bcrypt.compare(password, usuario.passwordHash))) throw new Error('Contraseña incorrecta');
+
+    await Promise.all([
+      Movimiento.deleteMany({ userId: id }),
+      Cierre.deleteMany({ userId: id }),
+      Recordatorio.deleteMany({ userId: id }),
+      Log.deleteMany({ usuarioId: id }),
+      Pago.deleteMany({ usuario: id }),
+    ]);
+    await Usuario.findByIdAndDelete(id);
   },
 
   obtenerUsuarioPorId: async (id) => {

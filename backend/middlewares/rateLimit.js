@@ -7,6 +7,7 @@
  * Calidad (RNF) ...: RNF-02
  * Casos de uso ....: CU-02 Iniciar sesión
  *                    CU-03 Solicitar recuperación de contraseña
+ *                    CU-18 Eliminar cuenta
  *                    CU-23 Configurar la verificación en dos pasos (MFA)
  * Reglas de negocio : RN-08, RN-09, RN-29
  * Lo usan .........: backend/routes/usuarios.js
@@ -43,6 +44,18 @@ const forgotPasswordLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+// Límite para eliminar la cuenta: una sesión robada no debe servir para adivinar la contraseña
+const eliminarCuentaLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Demasiados intentos. Por favor intente nuevamente en 15 minutos.' },
+});
+
 module.exports = {
   loginLimiter,
-  forgotPasswordLimiter, mfaLimiter };
+  forgotPasswordLimiter,
+  mfaLimiter,
+  eliminarCuentaLimiter,
+};

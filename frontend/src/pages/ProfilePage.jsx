@@ -26,8 +26,8 @@ import React, { useEffect, useState } from "react";
 import {
   getProfile,
   updateProfile,
-  deleteAccount as deleteProfile,
 } from "../services/usuarios-adapter";
+import { deleteProfile } from "../services/userService";
 import { logout } from "../services/auth-adapter";
 import { getEstadoPlan } from "../services/pagosService";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -51,6 +51,8 @@ function ProfilePage() {
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteError, setDeleteError] = useState("");
   const [userPlan, setUserPlan] = useState({ esPremium: false, planTipo: "free" });
   const [showPaywall, setShowPaywall] = useState(false);
 
@@ -100,21 +102,19 @@ function ProfilePage() {
     }
   };
 
-  const handleDeleteAccount = async () => {
+  const handleDeleteAccount = async (e) => {
+    e.preventDefault();
     try {
       setUpdating(true);
+      setDeleteError("");
+      await deleteProfile(deletePassword);
+      localStorage.clear(); // la cuenta ya no existe: no dejar nada suyo en este navegador
+      setShowDeleteConfirm(false);
       setError("");
-      setSuccess("");
-      await deleteProfile();
       setSuccess("Cuenta eliminada correctamente. Redirigiendo...");
-      setShowDeleteConfirm(false);
-      setTimeout(() => {
-        localStorage.removeItem("token");
-        navigate("/login");
-      }, 2000);
+      setTimeout(() => navigate("/login"), 2000);
     } catch (err) {
-      setError(err.message || "Error al eliminar la cuenta");
-      setShowDeleteConfirm(false);
+      setDeleteError(err.message || "Error al eliminar la cuenta");
     } finally {
       setUpdating(false);
     }
@@ -428,7 +428,11 @@ function ProfilePage() {
                 </p>
               </div>
               <button
-                onClick={() => setShowDeleteConfirm(true)}
+                onClick={() => {
+                  setDeletePassword("");
+                  setDeleteError("");
+                  setShowDeleteConfirm(true);
+                }}
                 className="bg-red-100 hover:bg-red-200 text-red-800 font-medium px-4 py-2 rounded-lg transition-colors duration-200"
               >
                 Eliminar
@@ -440,33 +444,49 @@ function ProfilePage() {
         {/* Modal de confirmación de eliminación */}
         {showDeleteConfirm && (
           <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <div className="bg-white rounded-2xl p-6 max-w-md w-full">
+            <form onSubmit={handleDeleteAccount} className="bg-white rounded-2xl p-6 max-w-md w-full">
               <div className="text-center">
                 <div className="text-red-500 text-6xl mb-4">⚠️</div>
                 <h3 className="text-xl font-bold text-gray-800 mb-2">
                   ¿Eliminar cuenta?
                 </h3>
-                <p className="text-gray-600 mb-6">
+                <p className="text-gray-600 mb-4">
                   Esta acción no se puede deshacer. Se eliminarán todos tus
-                  datos permanentemente.
+                  datos permanentemente. Escribe tu contraseña para confirmar.
                 </p>
+                <input
+                  type="password"
+                  aria-label="Contraseña"
+                  placeholder="Tu contraseña"
+                  autoComplete="current-password"
+                  autoFocus
+                  value={deletePassword}
+                  onChange={(e) => setDeletePassword(e.target.value)}
+                  className="w-full mb-3 px-4 py-2 border border-gray-300 rounded-lg text-gray-800 focus:outline-none focus:ring-2 focus:ring-red-400"
+                />
+                {deleteError && (
+                  <p role="alert" className="text-sm text-red-600 mb-3">
+                    {deleteError}
+                  </p>
+                )}
                 <div className="flex gap-3">
                   <button
+                    type="button"
                     onClick={() => setShowDeleteConfirm(false)}
                     className="flex-1 bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold py-2 px-4 rounded-lg transition-colors"
                   >
                     Cancelar
                   </button>
                   <button
-                    onClick={handleDeleteAccount}
-                    disabled={updating}
+                    type="submit"
+                    disabled={updating || !deletePassword}
                     className="flex-1 bg-red-500 hover:bg-red-600 disabled:bg-gray-300 text-white font-semibold py-2 px-4 rounded-lg transition-colors"
                   >
-                    {updating ? "Eliminando..." : "Eliminar"}
+                    {updating ? "Eliminando..." : "Eliminar mi cuenta"}
                   </button>
                 </div>
               </div>
-            </div>
+            </form>
           </div>
         )}
 

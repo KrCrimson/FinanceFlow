@@ -303,21 +303,50 @@ describe('Suscripción Pro con Culqi y cuota de OCR', () => {
   });
 });
 
-describe('Eliminación de cuenta (Sprint 7)', () => {
-  it('tras eliminar la cuenta no se puede iniciar sesión ni usar el token anterior', async () => {
-    const token = await registrarYEntrar('Gus Borrar', 'gus@test.com');
-    const del = await request(app).delete('/api/usuarios/me').set(auth(token));
+describe('Eliminación de cuenta', () => {
+  // Todas las colecciones que apuntan a un usuario: si se agrega una nueva y no se borra, esta prueba falla.
+  const conDueno = () => Object.values(mongoose.models).flatMap((M) => {
+    const campos = [];
+    M.schema.eachPath((ruta, tipo) => { if (tipo.options.ref === 'Usuario') campos.push([M, ruta]); });
+    return campos;
+  });
+  const contar = (id) => Promise.all(conDueno().map(([M, campo]) => M.collection.countDocuments({ [campo]: id })));
+  const borrar = (token, body) => request(app).delete('/api/usuarios/me').set(auth(token)).send(body);
+
+  it('pide la contraseña, borra todo lo del usuario y no toca lo de otro', async () => {
+    const [token, tokenOtro] = [await registrarYEntrar('Gus Borrar', 'gus@test.com'), await registrarYEntrar('Hugo Queda', 'hugo@test.com')];
+    const ids = [(await Usuario.findOne({ email: 'gus@test.com' }))._id, (await Usuario.findOne({ email: 'hugo@test.com' }))._id];
+    expect(conDueno().map(([M]) => M.modelName).sort()).toEqual(['Cierre', 'Log', 'Movimiento', 'Pago', 'Recordatorio']);
+    for (const id of ids) {
+      for (const [M, campo] of conDueno()) await M.collection.insertOne({ [campo]: id, nroOperacion: `op-${id}` });
+    }
+
+    expect((await borrar(token)).status).toBe(400);
+    const mala = await borrar(token, { password: 'mala-clave' });
+    expect(mala.status).toBe(400);
+    expect(mala.body.message).toBe('Contraseña incorrecta');
+    expect(await contar(ids[0])).toEqual([1, 1, 1, 1, 1]);
+
+    const del = await borrar(token, { password: PASS });
     expect(del.status).toBe(200);
+    expect(del.body).toEqual({ message: 'Cuenta eliminada exitosamente' });
+    expect(await contar(ids[0])).toEqual([0, 0, 0, 0, 0]);
+    expect(await Usuario.findById(ids[0])).toBeNull();
 
-    const enBD = await Usuario.findOne({ email: 'gus@test.com' });
-    expect(enBD).not.toBeNull(); // borrado lógico: el registro se conserva
-    expect(enBD.estado).toBe('eliminado');
+    expect(await contar(ids[1])).toEqual([1, 1, 1, 1, 1]);
+    expect((await request(app).get('/api/usuarios/me').set(auth(tokenOtro))).status).toBe(200);
 
-    const login = await request(app).post('/api/usuarios/login').send({ email: 'gus@test.com', password: PASS });
-    expect(login.status).toBe(401);
+    expect((await request(app).get('/api/usuarios/me').set(auth(token))).status).toBe(401);
+    expect((await request(app).post('/api/usuarios/login').send({ email: 'gus@test.com', password: PASS })).status).toBe(401);
+    await registrarYEntrar('Gus Vuelve', 'gus@test.com'); // el correo queda libre
+  });
 
-    const conTokenViejo = await request(app).get('/api/usuarios/me').set(auth(token));
-    expect(conTokenViejo.status).toBe(401);
+  it('limita los intentos de adivinar la contraseña', async () => {
+    const token = await registrarYEntrar('Ines Limite', 'ines@test.com');
+    const estados = [];
+    for (let n = 0; n < 6; n += 1) estados.push((await borrar(token, { password: 'mala-clave' })).status);
+    expect(estados).toContain(429);
+    expect(await Usuario.countDocuments({ email: 'ines@test.com' })).toBe(1);
   });
 });
 

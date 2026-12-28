@@ -115,22 +115,41 @@ describe('usuarios.service - login', () => {
   });
 });
 
-describe('usuarios.service - eliminación de cuenta (Sprint 7)', () => {
-  it('marca la cuenta como eliminada (borrado lógico) y no la borra físicamente', async () => {
-    const upd = jest
-      .spyOn(Usuario, 'findByIdAndUpdate')
-      .mockResolvedValue(usuarioDoc({ estado: 'eliminado' }));
-    const del = jest.spyOn(Usuario, 'findByIdAndDelete').mockResolvedValue(null);
-    const r = await usuariosService.eliminarUsuario('u1');
-    expect(upd.mock.calls[0][1]).toMatchObject({ estado: 'eliminado' });
-    expect(del).not.toHaveBeenCalled();
-    expect(r.estado).toBe('eliminado');
-    expect(r).not.toHaveProperty('passwordHash');
+describe('usuarios.service - eliminación de cuenta', () => {
+  const modelos = ['movimiento', 'cierre', 'recordatorio', 'log', 'pago'].map((m) => require(`../database/${m}.model`));
+  let borrados;
+  let borrarUsuario;
+  beforeEach(() => {
+    borrados = modelos.map((M) => jest.spyOn(M, 'deleteMany').mockResolvedValue({}));
+    borrarUsuario = jest.spyOn(Usuario, 'findByIdAndDelete').mockResolvedValue({});
+    jest.spyOn(Usuario, 'findById').mockResolvedValue(usuarioDoc({ passwordHash: bcrypt.hashSync('secreta1', 4) }));
+  });
+
+  it('borra los datos y la cuenta, y no devuelve datos personales', async () => {
+    const r = await usuariosService.eliminarUsuario('u1', 'secreta1');
+    borrados.forEach((b) => expect(b).toHaveBeenCalledTimes(1));
+    expect(borrarUsuario).toHaveBeenCalledWith('u1');
+    expect(r).toBeUndefined();
+  });
+
+  it.each([['incorrecta', 'mala'], ['ausente', undefined], ['que no es texto', { $ne: null }]])(
+    'con contraseña %s no borra nada',
+    async (_caso, password) => {
+      await expect(usuariosService.eliminarUsuario('u1', password)).rejects.toThrow(/contraseña/i);
+      borrados.forEach((b) => expect(b).not.toHaveBeenCalled());
+      expect(borrarUsuario).not.toHaveBeenCalled();
+    }
+  );
+
+  it('si falla el borrado de los datos conserva la cuenta, para poder reintentar', async () => {
+    borrados[1].mockRejectedValue(new Error('sin conexión'));
+    await expect(usuariosService.eliminarUsuario('u1', 'secreta1')).rejects.toThrow('sin conexión');
+    expect(borrarUsuario).not.toHaveBeenCalled();
   });
 
   it('falla si el usuario no existe', async () => {
-    jest.spyOn(Usuario, 'findByIdAndUpdate').mockResolvedValue(null);
-    await expect(usuariosService.eliminarUsuario('nope')).rejects.toThrow('Usuario no encontrado');
+    jest.spyOn(Usuario, 'findById').mockResolvedValue(null);
+    await expect(usuariosService.eliminarUsuario('nope', 'secreta1')).rejects.toThrow('Usuario no encontrado');
   });
 });
 

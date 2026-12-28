@@ -53,6 +53,7 @@ export const forgotPassword = (email) => api.auth.forgotPassword(email);
 export const loginMfa = (mfaToken, codigo) => api.auth.loginMfa({ mfaToken, codigo });
 export const fetchMe = () => api.auth.me();
 export const updateProfile = (datos) => api.auth.updateProfile(datos);
+export const deleteAccount = (password) => api.auth.deleteAccount(password);
 export const mfaConfigurar = () => api.auth.mfa.configurar();
 export const mfaActivar = (codigo) => api.auth.mfa.activar(codigo);
 export const mfaDesactivar = (password, codigo) => api.auth.mfa.desactivar({ password, codigo });

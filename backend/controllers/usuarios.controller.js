@@ -173,11 +173,11 @@ module.exports = {
     }
   },
 
-  // Eliminar perfil del usuario actual (borrado lógico)
+  // Eliminar la cuenta del usuario actual y todos sus datos
   deleteProfile: async (req, res) => {
     try {
-      const usuario = await usuariosService.eliminarUsuario(req.user.id);
-      res.json({ message: 'Cuenta eliminada exitosamente', usuario });
+      await usuariosService.eliminarUsuario(req.user.id, req.body?.password);
+      res.json({ message: 'Cuenta eliminada exitosamente' });
     } catch (error) {
       res.status(400).json({ message: error.message });
     }

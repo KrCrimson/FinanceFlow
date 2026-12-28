@@ -16,12 +16,14 @@
  * Autores .........: Grupo G03 – Sebastian Arce Bracamonte, Brant Antony Chata Choque
  * ════════════════════════════════════════════════════════════
  */
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import ProfilePage from '../pages/ProfilePage';
 import * as usuariosAdapter from '../services/usuarios-adapter';
+import { deleteProfile } from '../services/userService';
 
 jest.mock('../services/usuarios-adapter');
+jest.mock('../services/userService');
 jest.mock('../services/auth-adapter', () => ({
   logout: jest.fn(),
   authAdapter: { notifyAuthChange: jest.fn() }
@@ -53,5 +55,33 @@ describe('ProfilePage', () => {
     });
 
     expect(screen.getByText(/Miembro desde/i)).toBeInTheDocument();
+  });
+
+  describe('eliminar cuenta', () => {
+    const abrirYConfirmar = async (password) => {
+      usuariosAdapter.getProfile.mockResolvedValue({ nombre: 'Ana', email: 'ana@mail.com' });
+      localStorage.setItem('token', 'tok');
+      render(<ProfilePage />);
+      fireEvent.click(await screen.findByRole('button', { name: 'Eliminar' }));
+      expect(screen.getByRole('button', { name: 'Eliminar mi cuenta' })).toBeDisabled();
+      fireEvent.change(screen.getByLabelText('Contraseña'), { target: { value: password } });
+      fireEvent.click(screen.getByRole('button', { name: 'Eliminar mi cuenta' }));
+    };
+    afterEach(() => localStorage.clear());
+
+    it('envía la contraseña y limpia el navegador', async () => {
+      deleteProfile.mockResolvedValue({});
+      await abrirYConfirmar('secreta1');
+      expect(await screen.findByText(/Cuenta eliminada correctamente/)).toBeInTheDocument();
+      expect(deleteProfile).toHaveBeenCalledWith('secreta1');
+      expect(localStorage.getItem('token')).toBeNull();
+    });
+
+    it('si la contraseña es incorrecta lo dice y mantiene la sesión', async () => {
+      deleteProfile.mockRejectedValue(new Error('Contraseña incorrecta'));
+      await abrirYConfirmar('mala');
+      expect(await screen.findByRole('alert')).toHaveTextContent('Contraseña incorrecta');
+      expect(localStorage.getItem('token')).toBe('tok');
+    });
   });
 });
