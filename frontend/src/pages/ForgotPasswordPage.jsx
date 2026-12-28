@@ -58,7 +58,7 @@ function ForgotPasswordPage() {
         setMessage(
           <div className="space-y-3 text-left text-sm leading-relaxed">
             <p className="text-gray-800 font-medium">
-              <strong>¡Enlace enviado con éxito!</strong> Se han enviado las instrucciones para restablecer tu contraseña a tu correo electrónico. Por favor, revisa tu bandeja de entrada y la carpeta de correo no deseado (spam).
+              <strong>Revisa tu correo.</strong> Si ese correo tiene una cuenta, te llegarán las instrucciones para restablecer tu contraseña. Mira también la carpeta de correo no deseado (spam).
             </p>
             {data.devResetUrl && (
               <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">

@@ -363,16 +363,32 @@ module.exports = {
     });
   },
 
-  // Solicitar recuperación de contraseña
+  // Solicitar recuperación de contraseña. La respuesta no dice si el correo tiene cuenta.
   forgotPassword: async (email, requestOrigin) => {
     if (!email || typeof email !== 'string' || !/^\S+@\S+\.\S+$/.test(email)) {
       throw new Error('Email inválido');
     }
+    const respuesta = { message: 'Si ese correo tiene una cuenta, te enviaremos un enlace para restablecer la contraseña.' };
 
-    const usuario = await Usuario.findOne({ email: email.toLowerCase().trim() });
-    if (!usuario) {
-      throw new Error('No existe un usuario con ese email');
+    if (['development', 'test'].includes(process.env.NODE_ENV)) {
+      return (await module.exports.enviarRecuperacion(email, requestOrigin)) || respuesta;
     }
+
+    const { BREVO_API_KEY, RESEND_API_KEY, EMAIL_USER, EMAIL_PASS } = process.env;
+    if (!BREVO_API_KEY && !RESEND_API_KEY && !(EMAIL_USER && EMAIL_PASS)) {
+      console.error('Recuperación de contraseña: no hay ningún proveedor de correo configurado');
+      throw new Error('La recuperación de contraseña no está disponible en este momento.');
+    }
+    // Sin esperar: la respuesta, y lo que tarda, son iguales exista o no la cuenta
+    module.exports.enviarRecuperacion(email, requestOrigin)
+      .catch((error) => console.error('No se pudo enviar la recuperación:', error.message));
+    return respuesta;
+  },
+
+  // Genera el enlace y lo envía. Devuelve null si el correo no tiene cuenta.
+  enviarRecuperacion: async (email, requestOrigin) => {
+    const usuario = await Usuario.findOne({ email: email.toLowerCase().trim() });
+    if (!usuario) return null;
 
     // Generar token de recuperación
     const resetToken = crypto.randomBytes(32).toString('hex');

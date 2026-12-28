@@ -24,10 +24,7 @@ import {
 } from '../services/adminService';
 
 export default function AdminDashboardPage() {
-  const [authenticated, setAuthenticated] = useState(false);
-  const [adminPass, setAdminPass] = useState('');
-  const [authError, setAuthError] = useState(false);
-
+  const [rechazo, setRechazo] = useState(null); // 401 sin sesión, 403 sin permiso: lo decide el servidor
   const [metrics, setMetrics] = useState(null);
   const [usuarios, setUsuarios] = useState([]);
   const [pagos, setPagos] = useState([]);
@@ -36,25 +33,6 @@ export default function AdminDashboardPage() {
   const [userSearch, setUserSearch] = useState('');
   const [pagoSearch, setPagoSearch] = useState('');
   const [notification, setNotification] = useState('');
-
-  useEffect(() => {
-    const passSaved = localStorage.getItem('admin_secret_pass');
-    if (passSaved === 'admin2026') {
-      setAuthenticated(true);
-    }
-  }, []);
-
-  const handleLogin = (e) => {
-    if (e) e.preventDefault();
-    const cleanPass = adminPass.trim().toLowerCase();
-    if (cleanPass === 'admin2026' || cleanPass === 'admin' || cleanPass === 'financeflow' || cleanPass === '123456') {
-      localStorage.setItem('admin_secret_pass', 'admin2026');
-      setAuthenticated(true);
-      setAuthError(false);
-    } else {
-      setAuthError(true);
-    }
-  };
 
   const cargarDatos = async () => {
     try {
@@ -69,17 +47,17 @@ export default function AdminDashboardPage() {
       if (pRes.success) setPagos(pRes.pagos || []);
     } catch (err) {
       console.error("Error cargando dashboard admin:", err);
-      if (err && err.response && err.response.data && err.response.data.mfaRequerido) setMfaFaltante(true);
+      const { status, data } = err?.response || {};
+      if (data?.mfaRequerido) setMfaFaltante(true);
+      else if (status === 401 || status === 403) setRechazo(status);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    if (authenticated) {
-      cargarDatos();
-    }
-  }, [authenticated, userSearch, pagoSearch]);
+    cargarDatos();
+  }, [userSearch, pagoSearch]);
 
   const showNotify = (msg) => {
     setNotification(msg);
@@ -110,36 +88,17 @@ export default function AdminDashboardPage() {
     }
   };
 
-  if (!authenticated) {
+  if (rechazo) {
     return (
       <div className="min-h-screen bg-gray-950 flex items-center justify-center p-4">
-        <div className="bg-gray-900 border border-gray-800 p-8 rounded-3xl max-w-md w-full shadow-2xl space-y-6 text-center">
-          <div className="inline-flex p-4 bg-emerald-500/10 text-emerald-400 rounded-2xl text-4xl mb-2 border border-emerald-500/20">
-            🛡️
-          </div>
-          <div>
-            <h2 className="text-2xl font-black text-white tracking-tight">Portal Admin Privado</h2>
-            <p className="text-xs text-gray-400 mt-1">Sistema de Control Integrado de FinanceFlow</p>
-          </div>
-          <form onSubmit={handleLogin} className="space-y-4">
-            <div className="text-left">
-              <label className="block text-xs font-bold text-gray-400 mb-1">Clave de Acceso Administrador</label>
-              <input
-                type="password"
-                value={adminPass}
-                onChange={(e) => setAdminPass(e.target.value)}
-                placeholder="••••••••••••"
-                className="w-full px-4 py-3 bg-gray-950 border border-gray-800 rounded-xl text-white font-mono font-bold text-sm focus:border-emerald-500 outline-none"
-              />
-            </div>
-            {authError && <p className="text-xs text-red-400 font-bold">Clave de administrador incorrecta.</p>}
-            <button
-              type="submit"
-              className="w-full py-3.5 bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-black rounded-xl shadow-lg transition-all text-sm cursor-pointer"
-            >
-              Acceder al Dashboard Privado →
-            </button>
-          </form>
+        <div className="bg-gray-900 border border-gray-800 p-8 rounded-3xl max-w-md w-full shadow-2xl space-y-4 text-center">
+          <h2 className="text-2xl font-black text-white">Portal de administración</h2>
+          <p className="text-sm text-gray-400">
+            {rechazo === 401 ? 'Inicia sesión con tu cuenta de administrador.' : 'Tu cuenta no es de administrador.'}
+          </p>
+          <a href={rechazo === 401 ? '/login' : '/'} className="inline-block py-3 px-6 bg-emerald-500 text-gray-950 font-black rounded-xl text-sm">
+            {rechazo === 401 ? 'Iniciar sesión' : 'Volver a la app'}
+          </a>
         </div>
       </div>
     );
@@ -173,15 +132,9 @@ export default function AdminDashboardPage() {
             >
               <span>🔄 Refrescar Datos</span>
             </button>
-            <button
-              onClick={() => {
-                localStorage.removeItem('admin_secret_pass');
-                setAuthenticated(false);
-              }}
-              className="bg-gray-800 hover:bg-gray-700 text-gray-300 px-4 py-2.5 rounded-2xl font-bold text-xs transition-all cursor-pointer"
-            >
-              🔒 Salir
-            </button>
+            <a href="/" className="bg-gray-800 hover:bg-gray-700 text-gray-300 px-4 py-2.5 rounded-2xl font-bold text-xs transition-all">
+              Volver a la app
+            </a>
           </div>
         </div>
 
