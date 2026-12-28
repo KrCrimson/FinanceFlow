@@ -40,7 +40,7 @@ export default function PrivacidadPage() {
               <strong>FinanceFlow</strong> (en adelante, "la Aplicación") trata sus datos personales conforme a la <strong>Ley N° 29733, Ley de Protección de Datos Personales</strong>, y su Reglamento, aprobado por el <strong>Decreto Supremo N° 016-2024-JUS</strong>.
             </p>
             <p className="text-xs text-gray-400">
-              <strong>Titular del banco de datos y responsable del tratamiento:</strong> Sebastian Rodrigo Arce Bracamonte (persona natural), RUC 10717199567, Tacna, Perú. <strong>Contacto:</strong> financeflowvalt@gmail.com. Los datos se guardan en el banco de datos de usuarios de FinanceFlow.
+              <strong>Titular del banco de datos y responsable del tratamiento:</strong> Sebastian Rodrigo Arce Bracamonte (persona natural), RUC 10717199567, con domicilio en Callao 261, Tacna 23001, Perú. <strong>Contacto:</strong> financeflowvalt@gmail.com. Los datos se guardan en el banco de datos de usuarios de FinanceFlow.
             </p>
           </section>
 
