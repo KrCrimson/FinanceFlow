@@ -79,7 +79,7 @@ module.exports = {
       const asunto = `Libro de Reclamaciones · Hoja ${reclamo.numero}`;
       const html = hoja(reclamo);
       const [alConsumidor, alProveedor] = await Promise.allSettled([
-        correo.enviarCorreo({ para: reclamo.email, nombre: reclamo.nombre, asunto, html }),
+        correo.enviarCorreo({ para: reclamo.email, nombre: reclamo.nombre, asunto, html, responderA: PROVEEDOR.correo }),
         correo.enviarCorreo({ para: PROVEEDOR.correo, nombre: 'FinanceFlow', asunto, html }),
       ]);
       // La hoja ya está registrada: un fallo de correo se avisa, no la anula
@@ -119,6 +119,7 @@ module.exports = {
       await correo.enviarCorreo({
         para: reclamo.email,
         nombre: reclamo.nombre,
+        responderA: PROVEEDOR.correo,
         asunto: `Respuesta a su hoja ${reclamo.numero} · FinanceFlow`,
         html: `<h2>Respuesta a la hoja ${reclamo.numero}</h2>${tabla([['Su pedido', reclamo.pedido], ['Respuesta', respuesta]])}`,
       });
