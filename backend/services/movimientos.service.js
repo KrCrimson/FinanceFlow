@@ -29,7 +29,7 @@ const Movimiento = require('../database/movimiento.model');
 const Usuario = require('../database/usuario.model');
 const bcrypt = require('bcryptjs');
 const cierresService = require('./cierres.service');
-const { hoyPeru } = require('../utils/fecha');
+const { hoyPeru, ultimoDiaDelMes } = require('../utils/fecha');
 
 module.exports = {
   crearMovimiento: async (data) => {
@@ -87,13 +87,20 @@ module.exports = {
     try {
       const hoy = hoyPeru();
       const mesActual = hoy.slice(0, 7);
+      const diaDe = (m) => new Date(m.fecha).getUTCDate();
+      const mesDe = (m) => new Date(m.fecha).toISOString().slice(0, 7);
 
       const recurrentes = movimientos.filter(
         (m) => m.tipo === 'ingreso' && m.esRecurrente && m.estado === 'activo'
       );
 
       for (const rec of recurrentes) {
-        const diaCobro = new Date(rec.fecha).toISOString().slice(8, 10); // Ej: 15
+        // Si cayó el último día del mes, pudo ser un cobro del 29, 30 o 31 ajustado a un mes corto: manda el día mayor
+        let dia = diaDe(rec);
+        if (dia === ultimoDiaDelMes(mesDe(rec))) {
+          dia = Math.max(...recurrentes.filter((m) => m.nombre === rec.nombre && m.monto === rec.monto).map(diaDe));
+        }
+        const diaCobro = String(Math.min(dia, ultimoDiaDelMes(mesActual))).padStart(2, '0'); // Ej: 15
 
         // Si hoy ya pasó o es el día de cobro de este mes (ej: día 15 o posterior)
         if (hoy.slice(8, 10) >= diaCobro) {
@@ -102,7 +109,7 @@ module.exports = {
             return (
               m.nombre === rec.nombre &&
               m.monto === rec.monto &&
-              new Date(m.fecha).toISOString().slice(0, 7) === mesActual
+              mesDe(m) === mesActual
             );
           });
 
