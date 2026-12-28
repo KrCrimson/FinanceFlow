@@ -46,6 +46,16 @@ export const getAdminPagos = async (query = '') => {
   return response.data;
 };
 
+export const getReclamos = async () => {
+  const response = await axios.get(`${API_URL}/reclamos`, getAuthHeaders());
+  return response.data;
+};
+
+export const responderReclamo = async (id, respuesta) => {
+  const response = await axios.post(`${API_URL}/reclamos/${id}/responder`, { respuesta }, getAuthHeaders());
+  return response.data;
+};
+
 export const aprobarRechazarPago = async (pagoId, nuevoEstado) => {
   const response = await axios.post(`${API_URL}/aprobar-pago`, { pagoId, nuevoEstado }, getAuthHeaders());
   return response.data;

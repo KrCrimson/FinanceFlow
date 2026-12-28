@@ -50,6 +50,7 @@ const isAdmin = require("../middlewares/isAdmin");
 router.use("/usuarios", require("./usuarios"));
 router.use("/movimientos", require("./movimientos"));
 router.use("/recordatorios", require("./recordatorios"));
+router.use("/reclamaciones", require("./reclamaciones"));
 
 // Pagos (algunas rutas son webhooks públicos)
 router.use("/pagos", require("./pagos.router"));

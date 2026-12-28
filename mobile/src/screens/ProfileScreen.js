@@ -459,6 +459,14 @@ export default function ProfileScreen({
                 </Text>
               </TouchableOpacity>
             </View>
+            <TouchableOpacity
+              style={{ paddingVertical: 10, alignItems: "center" }}
+              onPress={() => Linking.openURL(`${WEB_URL}/libro-de-reclamaciones`)}
+            >
+              <Text style={{ color: "#374151", fontWeight: "bold", fontSize: 12 }}>
+                📖 Libro de Reclamaciones
+              </Text>
+            </TouchableOpacity>
           </View>
 
           <MisDatosMobileSection />

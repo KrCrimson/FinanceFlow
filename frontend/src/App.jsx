@@ -61,6 +61,7 @@ import LandingPage from "./pages/LandingPage";
 import LoginPage from "./pages/LoginPage";
 import RegisterPage from "./pages/RegisterPage";
 import ForgotPasswordPage from "./pages/ForgotPasswordPage";
+import LibroReclamacionesPage from "./pages/LibroReclamacionesPage";
 import ResetPasswordPage from "./pages/ResetPasswordPage";
 import ProfilePage from "./pages/ProfilePage";
 import DashboardPage from "./pages/DashboardPage";
@@ -146,6 +147,7 @@ function MainRoutes() {
               </ProtectedRoute>
             }
           />
+          <Route path="/libro-de-reclamaciones" element={<LibroReclamacionesPage />} />
           <Route path="/terminos" element={<TerminosPage />} />
           <Route path="/privacidad" element={<PrivacidadPage />} />
           <Route path="/admin-portal-privado" element={<AdminDashboardPage />} />

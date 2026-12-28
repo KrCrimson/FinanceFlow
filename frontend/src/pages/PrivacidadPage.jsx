@@ -51,6 +51,7 @@ export default function PrivacidadPage() {
               <li><strong>Movimientos (los ingresa usted):</strong> ingresos, egresos, categorías, fondo fijo, cierres de caja y metas de compra. Sirven para mostrarle su balance y sus reportes. Usted decide qué registrar; si no registra nada, la Aplicación no tendrá qué mostrar.</li>
               <li><strong>Préstamos y recordatorios (opcionales):</strong> descripción, monto, fecha y nombre o contacto de la otra persona. Si anota datos de otra persona, hágalo solo con su conocimiento y evite incluir más de lo necesario.</li>
               <li><strong>Comprobantes (opcionales):</strong> la imagen que usted elige escanear. Se usa para leer el monto y los datos del comprobante. FinanceFlow no guarda la imagen.</li>
+              <li><strong>Libro de Reclamaciones (solo si presenta una hoja):</strong> nombre, documento de identidad, domicilio, correo, teléfono, apoderado si es menor y lo que escriba. Sirven para registrarla y responderle, como exige el Código de Protección y Defensa del Consumidor. No necesita tener cuenta.</li>
               <li><strong>Datos técnicos:</strong> verificación en dos pasos, si la activa; fecha y versión de los textos que aceptó; fecha y hora de sus inicios y cierres de sesión y de los intentos fallidos, para proteger su cuenta; y datos de los errores de la Aplicación.</li>
             </ul>
             <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-xs text-amber-200">
@@ -175,7 +176,7 @@ export default function PrivacidadPage() {
               Conservamos sus datos mientras su cuenta exista. Al usar <strong>Eliminar cuenta</strong> en su perfil se borran de inmediato, de nuestra base de datos en uso, su cuenta, movimientos, cierres, recordatorios y registros. No se puede deshacer.
             </p>
             <p>
-              La única excepción es el registro de inicios y cierres de sesión, que el Reglamento obliga a guardar durante 2 años. Si elimina su cuenta, ese registro queda sin su nombre ni su correo.
+              Hay dos excepciones. El registro de inicios y cierres de sesión se guarda 2 años, como obliga el Reglamento; si elimina su cuenta, queda sin su nombre ni su correo. Las hojas del Libro de Reclamaciones se conservan, con sus datos, al menos 2 años desde que las presenta.
             </p>
             <p className="text-xs text-gray-400">
               Los proveedores de la sección 4 pueden conservar copias de respaldo y registros técnicos por un tiempo limitado, según sus propias políticas.

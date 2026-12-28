@@ -22,6 +22,7 @@ import {
   getAdminPagos,
   aprobarRechazarPago
 } from '../services/adminService';
+import ReclamosAdmin from '../components/ReclamosAdmin';
 
 export default function AdminDashboardPage() {
   const [rechazo, setRechazo] = useState(null); // 401 sin sesión, 403 sin permiso: lo decide el servidor
@@ -151,6 +152,8 @@ export default function AdminDashboardPage() {
             <a href="/perfil" className="underline font-bold">Actívala en Mi Perfil</a> y vuelve a iniciar sesión.
           </div>
         )}
+
+        <ReclamosAdmin />
 
         {/* 1. Tarjetas de Métricas */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
