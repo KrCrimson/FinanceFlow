@@ -65,6 +65,20 @@ export async function updateProfile(data) {
   }
 }
 
+async function pedir(ruta, method, mensaje) {
+  const response = await fetch(`${API_BASE}${ruta}`, { method, headers: getHeaders() });
+  if (!response.ok) {
+    const errorData = await response.json().catch(() => ({}));
+    throw new Error(errorData.message || errorData.error || mensaje);
+  }
+  return response.json();
+}
+
+export const exportarDatos = () => pedir('/usuarios/me/export', 'GET', 'No se pudieron descargar tus datos');
+
+export const cambiarPermisoOcr = (autorizar) =>
+  pedir('/movimientos/ocr/consentimiento', autorizar ? 'POST' : 'DELETE', 'No se pudo cambiar el permiso');
+
 export async function aceptarPolitica() {
   const response = await fetch(`${API_BASE}/usuarios/me/consentimiento`, {
     method: 'POST',

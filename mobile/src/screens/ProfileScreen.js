@@ -35,6 +35,7 @@ import {
 } from "../utils/currency";
 import { WEB_URL } from "../config/env";
 import MfaMobileSection from "../components/MfaMobileSection";
+import MisDatosMobileSection from "../components/MisDatosMobileSection";
 import { toggleDevPlan, updateProfile, fetchEstadoPlan, deleteAccount } from "../services/api";
 
 export default function ProfileScreen({
@@ -459,6 +460,8 @@ export default function ProfileScreen({
               </TouchableOpacity>
             </View>
           </View>
+
+          <MisDatosMobileSection />
 
           {/* Cerrar Sesión Box */}
           <View style={styles.actionBoxWarning}>

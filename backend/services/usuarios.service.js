@@ -27,6 +27,7 @@
  */
 
 const bcrypt = require('bcryptjs');
+const mongoose = require('mongoose');
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 const Usuario = require('../database/usuario.model');
@@ -35,6 +36,7 @@ const Cierre = require('../database/cierre.model');
 const Recordatorio = require('../database/recordatorio.model');
 const Log = require('../database/log.model');
 const Pago = require('../database/pago.model');
+const Acceso = require('../database/acceso.model');
 const totp = require('../utils/totp');
 
 // Cuentas con permisos de administrador: rol 'admin' en la base de datos o correo en ADMIN_EMAILS.
@@ -49,11 +51,22 @@ const MFA_MAX_INTENTOS = 5;
 const MFA_BLOQUEO_MS = 15 * 60 * 1000;
 // Versión vigente de la Política de Privacidad y los Términos. Al cambiarla, todos deben aceptar de nuevo.
 // Debe ser igual a la de frontend/src/utils/politica.js (lo comprueba consentimiento.test.js).
-const POLITICA_VERSION = 'v1.1-2026-12-28';
+const POLITICA_VERSION = 'v1.2-2026-12-28';
 const politicaPendiente = ({ consentimiento: c }) => !(c && c.politicaVersion === POLITICA_VERSION && c.datosSensiblesEn);
+
+// Un fallo al registrar el acceso no debe impedir entrar ni salir.
+const registrarAcceso = async (usuarioId, evento) => {
+  if (mongoose.connection.readyState !== 1) return;
+  try {
+    await Acceso.create({ usuarioId, evento });
+  } catch (error) {
+    console.error('No se pudo registrar el acceso:', error.message);
+  }
+};
 
 module.exports = {
   POLITICA_VERSION,
+  registrarAcceso,
 
   // Registro seguro de usuario
   register: async (data) => {
@@ -105,7 +118,10 @@ module.exports = {
       throw new Error('Usuario o contraseña incorrectos');
     }
     const ok = await bcrypt.compare(password, usuario.passwordHash);
-    if (!ok) throw new Error('Usuario o contraseña incorrectos');
+    if (!ok) {
+      await registrarAcceso(usuario._id, 'fallo');
+      throw new Error('Usuario o contraseña incorrectos');
+    }
     return {
       id: usuario._id,
       nombre: usuario.nombre,
@@ -187,6 +203,7 @@ module.exports = {
       usuario.mfaIntentosFallidos = 0;
     }
     await usuario.save();
+    await registrarAcceso(usuario._id, 'fallo');
     throw new Error('Código incorrecto');
   },
 
@@ -222,6 +239,21 @@ module.exports = {
       'consentimiento.datosSensiblesEn': ahora,
     } });
     return { politicaPendiente: false };
+  },
+
+  // Copia de todos los datos del usuario (Ley 29733: acceso y portabilidad), sin contraseña, secretos ni identificadores internos
+  exportarDatos: async (id) => {
+    const de = (Modelo, campo) => Modelo.find({ [campo]: id }).select(`-_id -__v -${campo}`).lean();
+    const [cuenta, movimientos, cierres, recordatorios, pagos, registros, accesos] = await Promise.all([
+      Usuario.findById(id).select('-_id nombre email creadoEn fondoFijo planTipo mfaActivo consentimiento').lean(),
+      de(Movimiento, 'userId'),
+      de(Cierre, 'userId'),
+      de(Recordatorio, 'userId'),
+      de(Pago, 'usuario'),
+      de(Log, 'usuarioId'),
+      de(Acceso, 'usuarioId'),
+    ]);
+    return { generadoEn: new Date(), cuenta, movimientos, cierres, recordatorios, pagos, registros, accesos };
   },
 
   crearUsuario: async (data) => {
@@ -313,6 +345,7 @@ module.exports = {
       mfaActivo: Boolean(usuario.mfaActivo),
       esAdmin: esAdministrador(usuario),
       politicaPendiente: politicaPendiente(usuario),
+      ocrAutorizado: Boolean(usuario.consentimiento?.ocrAceptadoEn),
     };
   },
 

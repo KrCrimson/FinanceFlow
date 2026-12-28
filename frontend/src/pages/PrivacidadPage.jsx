@@ -51,7 +51,7 @@ export default function PrivacidadPage() {
               <li><strong>Movimientos (los ingresa usted):</strong> ingresos, egresos, categorías, fondo fijo, cierres de caja y metas de compra. Sirven para mostrarle su balance y sus reportes. Usted decide qué registrar; si no registra nada, la Aplicación no tendrá qué mostrar.</li>
               <li><strong>Préstamos y recordatorios (opcionales):</strong> descripción, monto, fecha y nombre o contacto de la otra persona. Si anota datos de otra persona, hágalo solo con su conocimiento y evite incluir más de lo necesario.</li>
               <li><strong>Comprobantes (opcionales):</strong> la imagen que usted elige escanear. Se usa para leer el monto y los datos del comprobante. FinanceFlow no guarda la imagen.</li>
-              <li><strong>Datos técnicos:</strong> verificación en dos pasos, si la activa; fecha y versión de los textos que aceptó; y datos de los errores de la Aplicación.</li>
+              <li><strong>Datos técnicos:</strong> verificación en dos pasos, si la activa; fecha y versión de los textos que aceptó; fecha y hora de sus inicios y cierres de sesión y de los intentos fallidos, para proteger su cuenta; y datos de los errores de la Aplicación.</li>
             </ul>
             <div className="p-4 bg-amber-500/10 border border-amber-500/20 rounded-2xl text-xs text-amber-200">
               <strong>Datos sensibles:</strong> la Ley N° 29733 considera sensibles los <strong>ingresos económicos</strong>. Por eso le pedimos autorizarlos en una casilla aparte. Como registrar ingresos es la función principal de la Aplicación, sin esa autorización no es posible usarla.
@@ -140,7 +140,7 @@ export default function PrivacidadPage() {
                   </tr>
                   <tr>
                     <td className="p-2.5 font-semibold">Acceso</td>
-                    <td className="p-2.5">Obtener los datos suyos que tenemos</td>
+                    <td className="p-2.5">Obtener los datos suyos que tenemos. Puede descargarlos usted mismo desde su perfil</td>
                     <td className="p-2.5">20 días hábiles</td>
                   </tr>
                   <tr>
@@ -162,7 +162,7 @@ export default function PrivacidadPage() {
               </table>
             </div>
             <div className="p-4 bg-emerald-500/10 border border-emerald-500/20 rounded-2xl text-xs text-emerald-300">
-              <strong>📧 Cómo solicitarlo:</strong> escriba a <span className="font-bold underline">financeflowvalt@gmail.com</span> indicando su nombre, qué solicita, un correo para responderle, la fecha y su firma, y adjunte copia de su documento de identidad. También puede pedir una copia de sus datos en un formato reutilizable y <strong>retirar su consentimiento</strong> en cualquier momento.
+              <strong>📧 Cómo solicitarlo:</strong> escriba a <span className="font-bold underline">financeflowvalt@gmail.com</span> indicando su nombre, qué solicita, un correo para responderle, la fecha y su firma, y adjunte copia de su documento de identidad. Puede <strong>retirar su consentimiento</strong> en cualquier momento; el permiso para escanear comprobantes se retira desde su perfil.
             </div>
             <p className="text-xs text-gray-400">
               Si no respondemos o no está de acuerdo con la respuesta, puede reclamar ante la Autoridad Nacional de Protección de Datos Personales, del Ministerio de Justicia y Derechos Humanos.
@@ -173,6 +173,9 @@ export default function PrivacidadPage() {
             <h2 className="text-lg font-bold text-emerald-400">6. Cuánto tiempo conservamos sus datos</h2>
             <p>
               Conservamos sus datos mientras su cuenta exista. Al usar <strong>Eliminar cuenta</strong> en su perfil se borran de inmediato, de nuestra base de datos en uso, su cuenta, movimientos, cierres, recordatorios y registros. No se puede deshacer.
+            </p>
+            <p>
+              La única excepción es el registro de inicios y cierres de sesión, que el Reglamento obliga a guardar durante 2 años. Si elimina su cuenta, ese registro queda sin su nombre ni su correo.
             </p>
             <p className="text-xs text-gray-400">
               Los proveedores de la sección 4 pueden conservar copias de respaldo y registros técnicos por un tiempo limitado, según sus propias políticas.
@@ -185,7 +188,7 @@ export default function PrivacidadPage() {
               Al crear su cuenta usted acepta esta política y autoriza el tratamiento de sus ingresos en dos casillas separadas, que nunca vienen marcadas. Guardamos la versión aceptada y la fecha. Si la política cambia de forma importante, le pediremos aceptarla de nuevo. Si no está de acuerdo, puede eliminar su cuenta.
             </p>
             <p className="text-xs text-gray-400">
-              <strong>Lectura de comprobantes (OCR):</strong> al escanear, la imagen se envía a Google (Estados Unidos). Antes del primer escaneo le pediremos su autorización. Los datos leídos pueden tener errores: revíselos antes de guardar.
+              <strong>Lectura de comprobantes (OCR):</strong> al escanear, la imagen se envía a Google (Estados Unidos). Antes del primer escaneo le pediremos su autorización, que puede retirar desde su perfil. Los datos leídos pueden tener errores: revíselos antes de guardar.
             </p>
           </section>
 

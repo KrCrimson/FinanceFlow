@@ -44,7 +44,7 @@ import ProfileScreen from "./src/screens/ProfileScreen";
 import RemindersScreen from "./src/screens/RemindersScreen";
 import PlannerScreen from "./src/screens/PlannerScreen";
 import AceptarPolitica from "./src/components/AceptarPolitica";
-import { setAuthToken, setUnauthorizedHandler } from "./src/services/api";
+import { logout, setAuthToken, setUnauthorizedHandler } from "./src/services/api";
 import { getMobileCurrencySymbol } from "./src/utils/currency";
 
 const TABS = [
@@ -100,8 +100,8 @@ export default function App() {
   };
 
   const handleLogout = () => {
+    logout(); // avisa al servidor y descarta el token
     setUser(null);
-    setAuthToken(null);
     setCurrentScreen("login");
   };
 

@@ -95,9 +95,13 @@ function createClient({ baseURL, token = null, timeout = 15000, onUnauthorized, 
       },
       register: ({ nombre, email, password, aceptaPolitica = false, aceptaDatosSensibles = false }) =>
         post("/usuarios/register", { nombre, email, password, aceptaPolitica, aceptaDatosSensibles }),
+      // Avisa al servidor (registro de accesos) y descarta el token aunque no haya conexión
       logout() {
+        const aviso = jwt ? post("/usuarios/logout").catch(() => null) : Promise.resolve(null);
         jwt = null;
+        return aviso;
       },
+      exportarDatos: () => get("/usuarios/me/export"),
       me: () => get("/usuarios/me"),
       updateProfile: (datos) => put("/usuarios/me", datos),
       aceptarPolitica: () =>
@@ -122,6 +126,7 @@ function createClient({ baseURL, token = null, timeout = 15000, onUnauthorized, 
       ocr: (imageBase64, mimeType = "image/jpeg") => post("/movimientos/ocr", { imageBase64, mimeType }),
       // Ley 29733: aceptar el envío de la imagen a Google antes del primer OCR
       acceptOcrConsent: () => post("/movimientos/ocr/consentimiento"),
+      revokeOcrConsent: () => del("/movimientos/ocr/consentimiento"),
     },
 
     cierres: {

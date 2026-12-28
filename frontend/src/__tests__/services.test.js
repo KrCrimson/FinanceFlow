@@ -223,6 +223,18 @@ describe('userService', () => {
     await expect(usuario.updateProfile({})).rejects.toThrow('Email inválido');
   });
 
+  it('exportarDatos y cambiarPermisoOcr usan las rutas correctas', async () => {
+    global.fetch.mockResolvedValue(ok({}));
+    await usuario.exportarDatos();
+    await usuario.cambiarPermisoOcr(true);
+    await usuario.cambiarPermisoOcr(false);
+    expect(global.fetch.mock.calls.map(([url, o]) => `${o.method} ${url.split('/api')[1]}`)).toEqual([
+      'GET /usuarios/me/export',
+      'POST /movimientos/ocr/consentimiento',
+      'DELETE /movimientos/ocr/consentimiento',
+    ]);
+  });
+
   it('aceptarPolitica envía las dos aceptaciones y propaga el error', async () => {
     global.fetch.mockResolvedValue(ok({ politicaPendiente: false }));
     await usuario.aceptarPolitica();
@@ -280,6 +292,15 @@ describe('authService', () => {
     expect(localStorage.getItem('token')).toBeNull();
     expect(cb).toHaveBeenCalledTimes(1);
     baja();
+  });
+
+  it('logout avisa al servidor y cierra la sesión aunque no haya conexión', () => {
+    global.fetch.mockRejectedValue(new Error('sin red'));
+    localStorage.setItem('token', 'x');
+    auth.logout();
+    expect(urlLlamada()).toMatch(/\/api\/usuarios\/logout$/);
+    expect(opcionesLlamada().headers.Authorization).toBe('Bearer x');
+    expect(localStorage.getItem('token')).toBeNull();
   });
 
   it('dejar de escuchar evita notificaciones posteriores', () => {

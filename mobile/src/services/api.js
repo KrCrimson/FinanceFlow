@@ -7,6 +7,7 @@
  * Lo usan .........: mobile/App.js
  *                    mobile/src/components/AceptarPolitica.js
  *                    mobile/src/components/CajaChicaMobileModal.js
+ *                    mobile/src/components/MisDatosMobileSection.js
  *                    mobile/src/screens/DashboardScreen.js
  *                    mobile/src/screens/ForgotPasswordScreen.js
  *                    mobile/src/screens/LoginScreen.js
@@ -54,6 +55,8 @@ export const forgotPassword = (email) => api.auth.forgotPassword(email);
 export const loginMfa = (mfaToken, codigo) => api.auth.loginMfa({ mfaToken, codigo });
 export const fetchMe = () => api.auth.me();
 export const updateProfile = (datos) => api.auth.updateProfile(datos);
+export const logout = () => api.auth.logout();
+export const exportarDatos = () => api.auth.exportarDatos();
 export const aceptarPolitica = () => api.auth.aceptarPolitica();
 export const deleteAccount = (password) => api.auth.deleteAccount(password);
 export const mfaConfigurar = () => api.auth.mfa.configurar();
@@ -70,6 +73,7 @@ export const updateMovimiento = (id, data) => api.movimientos.update(id, data);
 export const analyzeReceiptWithOCR = (imageBase64, mimeType = "image/jpeg") =>
   api.movimientos.ocr(imageBase64, mimeType);
 export const acceptOcrConsent = () => api.movimientos.acceptOcrConsent();
+export const revokeOcrConsent = () => api.movimientos.revokeOcrConsent();
 
 // Arqueos / Cierres
 export const fetchCierresPendientes = async (localDate) => {

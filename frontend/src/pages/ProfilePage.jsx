@@ -38,6 +38,7 @@ import {
 } from "../utils/currency";
 import PaywallModal from "../components/PaywallModal";
 import MfaSection from "../components/MfaSection";
+import MisDatosSection from "../components/MisDatosSection";
 
 function ProfilePage() {
   const navigate = useNavigate();
@@ -92,7 +93,7 @@ function ProfilePage() {
         nombre: nombre.trim(),
         email: email.trim(),
       });
-      setPerfil(updatedProfile);
+      setPerfil((actual) => ({ ...actual, ...updatedProfile })); // la respuesta no trae MFA ni permisos
       setSuccess("✅ Perfil actualizado exitosamente");
       setTimeout(() => setSuccess(""), 3000);
     } catch (err) {
@@ -392,6 +393,11 @@ function ProfilePage() {
         <MfaSection
           perfil={perfil}
           obligatorioAviso={Boolean(location.state && location.state.mfaObligatorio)}
+          onCambio={async () => setPerfil(await getProfile())}
+        />
+
+        <MisDatosSection
+          ocrAutorizado={perfil?.ocrAutorizado}
           onCambio={async () => setPerfil(await getProfile())}
         />
 
