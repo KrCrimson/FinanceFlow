@@ -36,6 +36,7 @@ import {
   acceptOcrConsent,
 } from "../services/api";
 import { getMobileCurrencySymbol } from "../utils/currency";
+import { alMediodia } from "../utils/fecha";
 
 const DEFAULT_CATEGORIES = {
   ingreso: [
@@ -319,7 +320,7 @@ export default function NewMovementScreen({
         categoria: finalCategoria,
         esRecurrente: tipo === "ingreso" ? esRecurrente : false,
         descripcion: descripcion.trim(),
-        fecha: (fecha instanceof Date ? fecha : new Date(fecha || Date.now())).toISOString(),
+        fecha: alMediodia(fecha),
       });
 
       Alert.alert("¡Registrado!", "El movimiento se ha guardado con éxito.");

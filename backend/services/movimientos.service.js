@@ -29,6 +29,7 @@ const Movimiento = require('../database/movimiento.model');
 const Usuario = require('../database/usuario.model');
 const bcrypt = require('bcryptjs');
 const cierresService = require('./cierres.service');
+const { hoyPeru } = require('../utils/fecha');
 
 module.exports = {
   crearMovimiento: async (data) => {
@@ -84,35 +85,30 @@ module.exports = {
 
     // 2. Auto-generar ingresos constantes recurrentes si la fecha del mes actual ya superó el día de cobro
     try {
-      const today = new Date();
-      const currentYear = today.getFullYear();
-      const currentMonth = today.getMonth(); // 0 - 11
-      const currentDay = today.getDate();
+      const hoy = hoyPeru();
+      const mesActual = hoy.slice(0, 7);
 
       const recurrentes = movimientos.filter(
         (m) => m.tipo === 'ingreso' && m.esRecurrente && m.estado === 'activo'
       );
 
       for (const rec of recurrentes) {
-        const fechaRec = new Date(rec.fecha);
-        const dayOfMonth = fechaRec.getDate(); // Ej: 15
+        const diaCobro = new Date(rec.fecha).toISOString().slice(8, 10); // Ej: 15
 
         // Si hoy ya pasó o es el día de cobro de este mes (ej: día 15 o posterior)
-        if (currentDay >= dayOfMonth) {
+        if (hoy.slice(8, 10) >= diaCobro) {
           // Verificar si ya existe un movimiento generado para el mes y año actual
           const yaExisteEsteMes = movimientos.some((m) => {
-            const f = new Date(m.fecha);
             return (
               m.nombre === rec.nombre &&
               m.monto === rec.monto &&
-              f.getFullYear() === currentYear &&
-              f.getMonth() === currentMonth
+              new Date(m.fecha).toISOString().slice(0, 7) === mesActual
             );
           });
 
           if (!yaExisteEsteMes) {
             // Crear automáticamente el movimiento del nuevo mes
-            const nuevaFecha = new Date(currentYear, currentMonth, dayOfMonth);
+            const nuevaFecha = new Date(`${mesActual}-${diaCobro}T12:00:00.000Z`);
             const nuevoMov = new Movimiento({
               tipo: 'ingreso',
               nombre: rec.nombre,

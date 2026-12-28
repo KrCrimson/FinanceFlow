@@ -262,3 +262,18 @@ describe('cierres.service - reabrirCierre', () => {
     expect(Cierre.findOneAndDelete).toHaveBeenCalledWith({ userId: 'u1', tipo: 'mensual', periodo: '2026-09' });
   });
 });
+
+describe('cierres.service - el mes cambia a medianoche de Perú', () => {
+  afterEach(() => {
+    jest.useRealTimers();
+    jest.restoreAllMocks();
+  });
+
+  it('la noche del último día aún no cierra el mes de hace dos meses', async () => {
+    jest.spyOn(Cierre, 'findOne').mockResolvedValue(null);
+    jest.useFakeTimers().setSystemTime(new Date('2026-11-30T20:00:00-05:00')); // en UTC ya es diciembre
+    expect(await cierresService.esPeriodoCerrado('user1', '2026-10-15')).toBe(false);
+    jest.setSystemTime(new Date('2026-12-01T00:30:00-05:00'));
+    expect(await cierresService.esPeriodoCerrado('user1', '2026-10-15')).toBe(true);
+  });
+});

@@ -39,6 +39,7 @@ import {
   reabrirCierre,
 } from "../services/api";
 import { getMobileCurrencySymbol } from "../utils/currency";
+import { alMediodia, diaLocal } from "../utils/fecha";
 import { opcionesDeMes, opcionDeMes, enMes } from "../utils/months";
 
 
@@ -99,59 +100,6 @@ export default function DashboardScreen({
       montoObjetivo: m.monto,
     }));
 
-  const autoCheckRecurrentIncomes = async (data) => {
-    try {
-      const today = new Date();
-      const currentYear = today.getFullYear();
-      const currentMonth = today.getMonth();
-      const currentDay = today.getDate();
-
-      const recurrentes = data.filter(
-        (m) => m.estado === "activo" && m.tipo === "ingreso" && m.esRecurrente,
-      );
-
-      let createdAny = false;
-
-      for (const rec of recurrentes) {
-        const recDate = new Date(rec.fecha);
-        const dayOfMonth = recDate.getDate();
-
-        if (currentDay >= dayOfMonth) {
-          const yaExiste = data.some((m) => {
-            const d = new Date(m.fecha);
-            return (
-              m.estado === "activo" &&
-              m.nombre === rec.nombre &&
-              m.monto === rec.monto &&
-              d.getFullYear() === currentYear &&
-              d.getMonth() === currentMonth &&
-              !m.esRecurrente
-            );
-          });
-
-          if (!yaExiste) {
-            const fechaCobro = new Date(currentYear, currentMonth, dayOfMonth);
-            await createMovimiento({
-              nombre: rec.nombre,
-              tipo: "ingreso",
-              monto: rec.monto,
-              categoria: rec.categoria,
-              descripcion: "Ingreso constante mensual autogenerado",
-              fecha: fechaCobro.toISOString(),
-              esRecurrente: false,
-            });
-            createdAny = true;
-          }
-        }
-      }
-
-      return createdAny;
-    } catch (err) {
-      console.error("Error autogenerando ingresos constantes:", err);
-      return false;
-    }
-  };
-
   const triggerNotification = (title, body) => {
     Alert.alert(title, body);
   };
@@ -160,13 +108,7 @@ export default function DashboardScreen({
     try {
       setLoading(true);
       setLoadError(null);
-      let data = await fetchMovimientos();
-
-      const created = await autoCheckRecurrentIncomes(data || []);
-      if (created) {
-        data = await fetchMovimientos();
-      }
-
+      const data = await fetchMovimientos(); // el servidor ya agrega los ingresos constantes del mes
       setMovimientos(data || []);
 
       try {
@@ -176,8 +118,7 @@ export default function DashboardScreen({
       }
 
       // Cargar cierres pendientes con fecha local YYYY-MM-DD
-      const localDate = new Date().toISOString().slice(0, 10);
-      const dataPendientes = await fetchCierresPendientes(localDate);
+      const dataPendientes = await fetchCierresPendientes(diaLocal());
       setPendientes(dataPendientes);
 
       if (dataPendientes?.yesterday && !dataPendientes.yesterday.isClosed) {
@@ -281,7 +222,7 @@ export default function DashboardScreen({
         monto: amount,
         categoria: "Otros",
         descripcion: "Meta planificada",
-        fecha: new Date().toISOString(),
+        fecha: alMediodia(),
         estado: "planificado",
       });
       setNuevaCompraItem("");
@@ -310,7 +251,7 @@ export default function DashboardScreen({
             try {
               await updateMovimiento(compra.id, {
                 estado: "activo",
-                fecha: new Date().toISOString(),
+                fecha: alMediodia(),
                 descripcion: "Meta cumplida y convertida en egreso real",
               });
 

@@ -242,6 +242,19 @@ describe('movimientos.service - listarMovimientos (ingresos recurrentes)', () =>
     expect(r).toHaveLength(2);
   });
 
+  it('usa el día de Perú: no adelanta el cobro a la noche anterior y lo guarda al mediodía', async () => {
+    const lista = [recurrente(new Date('2026-11-15T12:00:00Z'))];
+    conLista(lista);
+    jest.setSystemTime(new Date('2026-12-14T20:00:00-05:00')); // en UTC ya es día 15
+    await movimientosService.listarMovimientos('user1');
+    expect(Movimiento.prototype.save).not.toHaveBeenCalled();
+
+    jest.setSystemTime(new Date('2026-12-15T00:30:00-05:00'));
+    const r = await movimientosService.listarMovimientos('user1');
+    expect(Movimiento.prototype.save).toHaveBeenCalledTimes(1);
+    expect(r[0].fecha.toISOString()).toBe('2026-12-15T12:00:00.000Z');
+  });
+
   it('ignora los ingresos recurrentes inactivos', async () => {
     conLista([{ ...recurrente(new Date(2026, 8, 15, 12)), estado: 'inactivo' }]);
     await movimientosService.listarMovimientos('user1');
