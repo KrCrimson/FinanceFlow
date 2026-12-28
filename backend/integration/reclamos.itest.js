@@ -59,6 +59,7 @@ describe('Libro de Reclamaciones', () => {
     const [copia, aviso] = envio.mock.calls.map(([m]) => m);
     expect(copia.para).toBe('ana@prueba.test');
     expect(aviso.para).toBe('financeflowvalt@gmail.com');
+    expect(copia.responderA).toBe('financeflowvalt@gmail.com');
     expect(copia.html).toContain(uno.body.numero);
     expect(copia.html).not.toContain('<script>');
   });
@@ -96,6 +97,24 @@ describe('Libro de Reclamaciones', () => {
     expect((await responder()).status).toBe(200);
     expect((await Reclamo.findById(_id)).respuesta).toBe('Resuelto');
     expect((await responder()).status).toBe(409);
+  });
+
+  it('a Brevo y a Resend se les dice a quién responder', async () => {
+    envio.mockRestore();
+    jest.spyOn(console, 'log').mockImplementation(() => {});
+    jest.spyOn(console, 'warn').mockImplementation(() => {});
+    const antes = { ...process.env };
+    const fetchReal = global.fetch;
+    Object.assign(process.env, { BREVO_API_KEY: 'prueba', RESEND_API_KEY: 'prueba' });
+    global.fetch = jest.fn()
+      .mockResolvedValueOnce({ ok: false, status: 401 })
+      .mockResolvedValueOnce({ ok: true });
+    await correo.enviarCorreo({ para: 'a@b.test', asunto: 'x', html: 'x', responderA: 'yo@prueba.test' });
+    const [brevo, resend] = global.fetch.mock.calls.map(([, o]) => JSON.parse(o.body));
+    expect(brevo.replyTo).toEqual({ email: 'yo@prueba.test' });
+    expect(resend.reply_to).toBe('yo@prueba.test');
+    global.fetch = fetchReal;
+    process.env = antes;
   });
 
   it('el plazo son 15 días hábiles contados en hora de Perú', () => {

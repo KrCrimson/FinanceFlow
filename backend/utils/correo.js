@@ -22,7 +22,7 @@ const crearTransporteGmail = () => nodemailer.createTransport({
 });
 
 // Brevo y Resend van por HTTPS (Render puede bloquear SMTP); Gmail queda de respaldo. Lanza si ninguno pudo.
-const enviarCorreo = async ({ para, nombre, asunto, html }, crearTransporte = crearTransporteGmail) => {
+const enviarCorreo = async ({ para, nombre, asunto, html, responderA }, crearTransporte = crearTransporteGmail) => {
   const { BREVO_API_KEY, RESEND_API_KEY, EMAIL_USER } = process.env;
   const intentos = [];
   if (BREVO_API_KEY) {
@@ -31,11 +31,13 @@ const enviarCorreo = async ({ para, nombre, asunto, html }, crearTransporte = cr
       to: [{ email: para, name: nombre }],
       subject: asunto,
       htmlContent: html,
+      ...(responderA && { replyTo: { email: responderA } }),
     }]);
   }
   if (RESEND_API_KEY) {
     intentos.push(['Resend', 'https://api.resend.com/emails', { Authorization: `Bearer ${RESEND_API_KEY}` }, {
       from: 'FinanceFlow <onboarding@resend.dev>', to: para, subject: asunto, html,
+      ...(responderA && { reply_to: responderA }),
     }]);
   }
 
@@ -57,7 +59,7 @@ const enviarCorreo = async ({ para, nombre, asunto, html }, crearTransporte = cr
     }
   }
 
-  await crearTransporte().sendMail({ from: EMAIL_USER || 'noreply@financeflow.com', to: para, subject: asunto, html });
+  await crearTransporte().sendMail({ from: EMAIL_USER || 'noreply@financeflow.com', to: para, subject: asunto, html, replyTo: responderA });
   console.log('Correo enviado con Gmail');
   return 'Gmail';
 };
