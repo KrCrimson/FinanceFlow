@@ -27,6 +27,7 @@ const Cierre = require('../database/cierre.model');
 const Movimiento = require('../database/movimiento.model');
 const Usuario = require('../database/usuario.model');
 const bcrypt = require('bcryptjs');
+const { hoyPeru } = require('../utils/fecha');
 
 // Helper para parsear fechas de inicio y fin de un periodo
 function obtenerLimitesPeriodo(tipo, periodo) {
@@ -142,8 +143,7 @@ module.exports = {
     const periodoMensual = date.toISOString().slice(0, 7); // YYYY-MM
 
     // 1. Auto-cierre automático de meses con más de 2 meses de antigüedad (ej: si hoy es junio 2026, abril 2026 y anteriores están cerrados)
-    const today = new Date();
-    const currentPeriodo = today.toISOString().slice(0, 7); // YYYY-MM
+    const currentPeriodo = hoyPeru().slice(0, 7); // YYYY-MM
     const [y1, m1] = periodoMensual.split('-').map(Number);
     const [y2, m2] = currentPeriodo.split('-').map(Number);
     const diferenciaMeses = (y2 - y1) * 12 + (m2 - m1);
@@ -170,7 +170,7 @@ module.exports = {
   // Obtener cierres pendientes y sus resúmenes rápidos
   obtenerCierresPendientes: async (userId, localDateStr) => {
     if (!localDateStr) {
-      localDateStr = new Date().toISOString().slice(0, 10);
+      localDateStr = hoyPeru();
     }
 
     // Calcular "ayer"

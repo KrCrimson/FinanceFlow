@@ -27,6 +27,7 @@ import {
   updateRecordatorio,
   deleteRecordatorio,
 } from "../services/api";
+import { soloDia } from "../utils/fecha";
 
 export default function RemindersScreen({ user, isDarkMode, currency = "S/" }) {
   const [recordatorios, setRecordatorios] = useState([]);
@@ -147,8 +148,7 @@ export default function RemindersScreen({ user, isDarkMode, currency = "S/" }) {
     
     const hoy = new Date();
     hoy.setHours(0, 0, 0, 0);
-    const vcto = new Date(item.fechaVencimiento);
-    vcto.setHours(0, 0, 0, 0);
+    const vcto = soloDia(item.fechaVencimiento);
 
     if (vcto < hoy) return { text: "Vencido", color: "#EF4444" };
     
@@ -338,7 +338,7 @@ export default function RemindersScreen({ user, isDarkMode, currency = "S/" }) {
                   <Text style={[styles.itemTitle, { color: themeText }]}>{item.descripcion}</Text>
                   <Text style={{ fontSize: 11, color: themeTextSec }}>
                     {item.contacto ? `👤 ${item.contacto}  ` : ""}
-                    📅 Vence: {new Date(item.fechaVencimiento).toLocaleDateString()}
+                    📅 Vence: {soloDia(item.fechaVencimiento).toLocaleDateString()}
                   </Text>
                 </View>
 

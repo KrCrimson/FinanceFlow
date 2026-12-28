@@ -16,6 +16,7 @@
  * ════════════════════════════════════════════════════════════
  */
 const { GoogleGenerativeAI } = require('@google/generative-ai');
+const { hoyPeru } = require('../utils/fecha');
 
 const apiKey = process.env.GEMINI_API_KEY;
 const genAI = apiKey ? new GoogleGenerativeAI(apiKey) : null;
@@ -145,7 +146,7 @@ Reglas:
         nombre: parsedData.nombre || 'Movimiento extraído con IA',
         categoria: parsedData.categoria || 'Otros',
         // El formulario solo acepta AAAA-MM-DD y ingreso|egreso: lo demás se corrige aquí
-        fecha: /^\d{4}-\d{2}-\d{2}/.test(parsedData.fecha || '') ? parsedData.fecha.slice(0, 10) : new Date().toISOString().slice(0, 10),
+        fecha: /^\d{4}-\d{2}-\d{2}/.test(parsedData.fecha || '') ? parsedData.fecha.slice(0, 10) : hoyPeru(),
         tipo: String(parsedData.tipo || '').toLowerCase() === 'ingreso' ? 'ingreso' : 'egreso'
       };
     } catch (error) {

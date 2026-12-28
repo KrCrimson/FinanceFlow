@@ -28,6 +28,7 @@ import {
   createMovimiento,
   updateMovimiento,
 } from "../services/api";
+import { alMediodia } from "../utils/fecha";
 
 export default function PlannerScreen({ user, isDarkMode, currency = "S/" }) {
   const [movimientos, setMovimientos] = useState([]);
@@ -104,7 +105,7 @@ export default function PlannerScreen({ user, isDarkMode, currency = "S/" }) {
         tipo: "egreso",
         categoria: "Otros",
         estado: "planificado",
-        fecha: new Date().toISOString(),
+        fecha: alMediodia(),
       });
       setNombre("");
       setMonto("");
@@ -129,7 +130,7 @@ export default function PlannerScreen({ user, isDarkMode, currency = "S/" }) {
             try {
               await updateMovimiento(meta.id, {
                 estado: "activo",
-                fecha: new Date().toISOString(),
+                fecha: alMediodia(),
               });
               loadData();
             } catch (err) {
