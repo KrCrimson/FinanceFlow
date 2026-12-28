@@ -29,7 +29,7 @@
 const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
 const crypto = require('crypto');
-const nodemailer = require('nodemailer');
+const { enviarCorreo, crearTransporteGmail } = require('../utils/correo');
 const Usuario = require('../database/usuario.model');
 const Movimiento = require('../database/movimiento.model');
 const Cierre = require('../database/cierre.model');
@@ -349,19 +349,8 @@ module.exports = {
     };
   },
 
-  // Configuración del transportador de email con timeouts activos
-  createMailTransporter: () => {
-    return nodemailer.createTransport({
-      service: 'gmail',
-      connectionTimeout: 5000, // 5 segundos max para conectar
-      greetingTimeout: 5000,   // 5 segundos max para saludo SMTP
-      socketTimeout: 8000,     // 8 segundos de inactividad de socket
-      auth: {
-        user: process.env.EMAIL_USER || 'tu-email@gmail.com',
-        pass: process.env.EMAIL_PASS || 'tu-contraseña-de-aplicación',
-      },
-    });
-  },
+  // Aparte para poder sustituirlo en las pruebas
+  createMailTransporter: () => crearTransporteGmail(),
 
   // Solicitar recuperación de contraseña. La respuesta no dice si el correo tiene cuenta.
   forgotPassword: async (email, requestOrigin) => {
@@ -493,91 +482,11 @@ module.exports = {
       `,
     };
 
-    // Enviar email
-    
-    // 1. Intentar con Brevo (Vía API REST HTTPS - Permite enviar a CUALQUIER correo en plan gratuito sin dominio verificado)
-    if (process.env.BREVO_API_KEY) {
-      try {
-        console.log('Intentando enviar email con Brevo');
-        const response = await fetch('https://api.brevo.com/v3/smtp/email', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'api-key': process.env.BREVO_API_KEY
-          },
-          body: JSON.stringify({
-            sender: {
-              name: 'FinanceFlow',
-              email: process.env.EMAIL_USER || 'sebastianarce2010@gmail.com'
-            },
-            to: [
-              {
-                email: usuario.email,
-                name: usuario.nombre
-              }
-            ],
-            subject: '🔐 Recuperación de Contraseña - FinanceFlow',
-            htmlContent: mailOptions.html
-          })
-        });
-
-        const brevoData = await response.json();
-
-        if (response.ok) {
-          console.log('Email enviado exitosamente con Brevo:', brevoData.messageId);
-          return { message: 'Email de recuperación enviado exitosamente' };
-        } else {
-          console.warn('Brevo devolvió un error (intentando fallback a Resend):', brevoData);
-        }
-      } catch (brevoError) {
-        console.error('Error al conectar con Brevo (intentando fallback a Resend):', brevoError.message);
-      }
-    }
-
-    // 2. Intentar con Resend (Vía API REST HTTPS - Inmune a bloqueos de puertos en Render)
-    if (process.env.RESEND_API_KEY) {
-      try {
-        console.log('Intentando enviar email con Resend');
-        const response = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${process.env.RESEND_API_KEY}`
-          },
-          body: JSON.stringify({
-            from: 'FinanceFlow <onboarding@resend.dev>',
-            to: usuario.email,
-            subject: '🔐 Recuperación de Contraseña - FinanceFlow',
-            html: mailOptions.html
-          })
-        });
-
-        const resendData = await response.json();
-
-        if (response.ok) {
-          console.log('Email enviado exitosamente con Resend:', resendData.id);
-          return { message: 'Email de recuperación enviado exitosamente' };
-        } else {
-          console.warn('Resend devolvió un error (intentando fallback a Gmail SMTP):', resendData);
-        }
-      } catch (resendError) {
-        console.error('Error al conectar con Resend (intentando fallback a Gmail SMTP):', resendError.message);
-      }
-    }
-
-    // 2. Fallback a Gmail SMTP (Nodemailer)
     try {
-      const transporter = module.exports.createMailTransporter();
-      console.log('Enviando email vía Gmail SMTP');
-      console.log('Configuración de email:', {
-        service: 'gmail',
-        user: process.env.EMAIL_USER ? '***configurado***' : 'NO_CONFIGURADO',
-        pass: process.env.EMAIL_PASS ? '***configurado***' : 'NO_CONFIGURADO'
-      });
-      
-      await transporter.sendMail(mailOptions);
-      console.log('Email enviado exitosamente vía Gmail SMTP');
-      
+      await enviarCorreo(
+        { para: usuario.email, nombre: usuario.nombre, asunto: mailOptions.subject, html: mailOptions.html },
+        () => module.exports.createMailTransporter()
+      );
       return { message: 'Email de recuperación enviado exitosamente' };
     } catch (error) {
       console.error('Error al enviar email de recuperación:', error.message);

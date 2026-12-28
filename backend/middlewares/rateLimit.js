@@ -53,7 +53,17 @@ const eliminarCuentaLimiter = rateLimit({
   message: { error: 'Demasiados intentos. Por favor intente nuevamente en 15 minutos.' },
 });
 
+// Libro de Reclamaciones: es público y envía un correo, así que se limita
+const reclamoLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: 'Se enviaron demasiadas hojas desde esta conexión. Inténtalo en 1 hora o escríbenos a financeflowvalt@gmail.com.' },
+});
+
 module.exports = {
+  reclamoLimiter,
   loginLimiter,
   forgotPasswordLimiter,
   mfaLimiter,

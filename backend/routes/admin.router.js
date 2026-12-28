@@ -18,6 +18,10 @@ const express = require("express");
 const router = express.Router();
 const Usuario = require("../database/usuario.model");
 const Pago = require("../database/pago.model");
+const reclamos = require("../controllers/reclamos.controller");
+
+router.get("/reclamos", reclamos.listar);
+router.post("/reclamos/:id/responder", reclamos.responder);
 
 // 1. Obtener métricas reales 100% basadas en la Base de Datos (Sin datos ficticios)
 router.get("/metrics", async (req, res) => {

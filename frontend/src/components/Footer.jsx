@@ -24,7 +24,10 @@ export default function Footer() {
         </div>
 
         {/* Legal Links */}
-        <div className="flex items-center space-x-6">
+        <div className="flex flex-wrap justify-center items-center gap-6">
+          <Link to="/libro-de-reclamaciones" className="border border-gray-600 rounded-lg px-3 py-2 font-bold text-gray-200 hover:border-emerald-400 hover:text-emerald-400 transition-colors">
+            📖 Libro de Reclamaciones
+          </Link>
           <Link to="/terminos" className="hover:text-emerald-400 transition-colors">
             Términos y Condiciones
           </Link>
