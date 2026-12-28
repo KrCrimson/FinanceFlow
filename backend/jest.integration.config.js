@@ -11,6 +11,7 @@
  */
 // Pruebas de integración con MongoDB real en memoria (sin mocks de base de datos).
 // Se ejecutan con: npm run test:integration
+// (el script usa --experimental-vm-modules porque el driver de MongoDB carga `os` con import() dinámico)
 module.exports = {
   testEnvironment: 'node',
   testMatch: ['**/integration/**/*.itest.js'],

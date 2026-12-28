@@ -718,7 +718,7 @@ flowchart TD
 ```
 
 ### 2. Implementación Técnica en GitHub Actions
-El pipeline integral de FinanceFlow reside en el archivo de automatización [deploy-pipeline.yml](../../.github/workflows/deploy-pipeline.yml). El pipeline define trabajos concurrentes para auditoría de seguridad, ejecución de suites de pruebas con reporte de cobertura, compuerta de calidad SonarQube y despliegue condicional según el entorno de destino.
+La integración continua real está en [ci.yml](../../.github/workflows/ci.yml): en cada push y PR a `main` audita dependencias, ejecuta las pruebas del backend (unitarias e integración), del frontend y del SDK, y empaqueta la app móvil. El despliegue lo hacen Render y Vercel de forma automática desde `main`. El diagrama anterior es el **diseño objetivo**: los ambientes QA y Staging, SonarQube y la aprobación manual no están implementados.
 
 ---
 
