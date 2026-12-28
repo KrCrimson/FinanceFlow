@@ -28,8 +28,8 @@ export default function ForgotPasswordScreen({ onNavigateToLogin }) {
       setLoading(true);
       await forgotPassword(email.trim());
       Alert.alert(
-        'Correo Enviado',
-        'Hemos enviado un enlace de recuperación a tu dirección de correo electrónico.'
+        'Revisa tu correo',
+        'Si ese correo tiene una cuenta, te llegará un enlace para restablecer tu contraseña.'
       );
       onNavigateToLogin();
     } catch (err) {

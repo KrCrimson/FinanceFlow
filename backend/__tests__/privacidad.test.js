@@ -71,10 +71,31 @@ describe('Recuperación de contraseña en producción', () => {
     ['log', 'warn', 'error'].forEach((m) => jest.spyOn(console, m).mockImplementation((...a) => salida.push(a.join(' '))));
   });
 
+  // El envío sigue en segundo plano: esto espera a que termine
+  const enSegundoPlano = () => new Promise((r) => setImmediate(r));
+
+  it('responde igual, y sin esperar al correo, exista o no la cuenta', async () => {
+    process.env.BREVO_API_KEY = 'clave-de-prueba';
+    jest.spyOn(global, 'fetch').mockReturnValue(new Promise(() => {})); // el proveedor nunca contesta
+    const conCuenta = await usuariosService.forgotPassword(email);
+    Usuario.findOne.mockResolvedValue(null);
+    const sinCuenta = await usuariosService.forgotPassword('nadie@prueba.test');
+    expect(sinCuenta).toEqual(conCuenta);
+    expect(conCuenta).not.toHaveProperty('devResetUrl');
+  });
+
+  it('sin ningún proveedor de correo avisa antes de buscar la cuenta', async () => {
+    await expect(usuariosService.forgotPassword(email)).rejects.toThrow('no está disponible');
+    expect(Usuario.findOne).not.toHaveBeenCalled();
+  });
+
   it('si no se puede enviar el correo, no entrega el enlace, lo anula y no lo registra', async () => {
+    process.env.EMAIL_USER = 'envios@prueba.test';
+    process.env.EMAIL_PASS = 'clave';
     jest.spyOn(usuariosService, 'createMailTransporter').mockReturnValue({ sendMail: jest.fn().mockRejectedValue(new Error('SMTP caído')) });
     const res = await request(app).post('/api/usuarios/forgot-password').send({ email });
-    expect(res.statusCode).toBe(400);
+    await enSegundoPlano();
+    expect(res.statusCode).toBe(200);
     expect(res.body).not.toHaveProperty('devResetUrl');
     expect(JSON.stringify(res.body)).not.toContain('token=');
     expect(usuario.resetPasswordToken).toBeNull();
@@ -87,6 +108,7 @@ describe('Recuperación de contraseña en producción', () => {
     const res = await request(app).post('/api/usuarios/forgot-password').set('Referer', 'https://sitio-ajeno.test/').send({ email });
     expect(res.statusCode).toBe(200);
     expect(res.body).not.toHaveProperty('devResetUrl');
+    await enSegundoPlano();
     const html = JSON.parse(envio.mock.calls[0][1].body).htmlContent;
     expect(html).toContain('https://financeflow-frontend.vercel.app/reset-password?token=');
     expect(html).not.toContain('sitio-ajeno');
